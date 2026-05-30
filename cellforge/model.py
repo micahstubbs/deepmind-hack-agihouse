@@ -67,6 +67,7 @@ class Instrument:
     capabilities: list[Capability] = field(default_factory=list)
     deck_slots: int = 0            # footprint, in liquid-handler deck slots
     unit_cost_usd: float = 0.0     # for the BOM / director view
+    metadata: dict = field(default_factory=dict)  # vendor-specific compile hints
 
     def supports(self, action: str) -> Capability | None:
         for cap in self.capabilities:
