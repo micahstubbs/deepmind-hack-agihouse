@@ -1,0 +1,82 @@
+# cellforge
+
+An agent that **designs, configures, and diagnoses** heterogeneous
+lab-automation workcells — grounded against a canonical cell model.
+
+This is the thin vertical slice from
+[`docs/plans/2026-05-30-lab-automation-cell-agent-design.md`](../docs/plans/2026-05-30-lab-automation-cell-agent-design.md).
+It runs end-to-end **without physical lab hardware**.
+
+## What it does
+
+```
+assay spec  →  Process DAG  →  solve (assign + transport + deck)  →
+  compile to a real Opentrons protocol  →  validate + repair loop  →
+  run  →  Diagnostician localizes a break across robots → LIMS → bioinformatics
+```
+
+One **canonical cell model** (the IR) is the spine; everything reads from and
+writes to it. The agent edits *the model*, never hardware, and four grounding
+layers keep it honest: catalog, solver, simulation, human gates.
+
+## Run it
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+
+# Full slice with the headline break injected (a silent hand-off drop):
+.venv/bin/cellforge
+
+# Watch the repair loop add an Opentrons Flex for an 800 µl transfer:
+.venv/bin/cellforge --assay fixtures/assay_repair_demo.json --inject-break none
+
+# Clean run, no break:
+.venv/bin/cellforge --inject-break none
+
+# Use the REAL Opentrons simulator (optional — install the heavy backend first):
+.venv/bin/pip install -e ".[opentrons]"
+.venv/bin/cellforge --opentrons-sim
+```
+
+Outputs a compiled `out/protocol.py` (genuine Opentrons API v2 code) and
+`out/report.md`.
+
+## Inject other breaks
+
+```bash
+cellforge --inject-break wrong_id:S002:S020   # result lands under the wrong sample ID
+cellforge --inject-break lims_reject:S001     # LIMS rejects the record
+cellforge --inject-break silent_drop:S003     # ran fine, never reached LIMS (default)
+cellforge --inject-break none                 # clean run
+```
+
+## Module map
+
+| Module | Design doc | Role |
+|--------|-----------|------|
+| `model.py` | §1 | Canonical cell model IR (topology · capabilities · process) |
+| `catalog.py` | §7 | Structured instrument catalog (grounding layer 1) |
+| `assay.py` | §9.1 | Assay spec → Process DAG |
+| `solver.py` | §2 | Assignment, transport injection, deck layout (grounding layer 2) |
+| `compilers/opentrons.py` | §3, §9.4 | Cell model → real Opentrons protocol (Tier 2) |
+| `validate.py` | §2 | Structural + optional `opentrons_simulate` (grounding layer 3) |
+| `repair.py` | §2 | propose → validate → repair loop |
+| `pipeline.py` | §6 | Mock run: robots → LIMS → bioinformatics, injectable break |
+| `diagnostician.py` | §4–6 | Reconcile the timeline, localize the break |
+| `artifacts.py` | §1 | Advisory views: deck diagram, BOM, throughput (Tier 1) |
+| `cli.py` | §9 | End-to-end driver |
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+## Deliberately out of the first slice
+
+Physical hardware; the humanoid (narrated as a future node); continuous-flow
+microfluidics modelling (sealed plate-in/plate-out sub-cell only); and full
+multi-vendor compilers (Hamilton STAR is modelled in the catalog as the
+"vendor #2" proof that the IR is not Opentrons-shaped, but only the Opentrons
+backend is implemented).

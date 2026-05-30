@@ -1,0 +1,144 @@
+"""cellforge end-to-end CLI — the thin vertical slice (design doc section 9).
+
+assay -> Process -> solve (assign + transport + deck) -> compile to a real
+Opentrons protocol -> validate + repair -> run -> Diagnostician localizes an
+injected break across robots -> LIMS -> bioinformatics.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from cellforge.artifacts import bom_table, deck_layout_diagram, throughput_summary
+from cellforge.assay import AssaySpec
+from cellforge.catalog import default_cell_instruments
+from cellforge.diagnostician import diagnose
+from cellforge.pipeline import BreakSpec, run_cell
+from cellforge.repair import design_cell
+
+_DEFAULT_ASSAY = Path(__file__).resolve().parents[1] / "fixtures" / "assay_pcr_prep.json"
+
+
+def _parse_break(spec: str) -> BreakSpec | None:
+    if not spec or spec.lower() == "none":
+        return None
+    parts = spec.split(":")
+    kind = parts[0]
+    sample = parts[1] if len(parts) > 1 else ""
+    wrong = parts[2] if len(parts) > 2 else ""
+    return BreakSpec(kind=kind, sample_id=sample, wrong_id=wrong)
+
+
+def _hr(title: str) -> str:
+    return f"\n{'=' * 70}\n{title}\n{'=' * 70}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="cellforge", description=__doc__)
+    parser.add_argument("--assay", type=Path, default=_DEFAULT_ASSAY,
+                        help="path to an assay spec JSON file")
+    parser.add_argument("--inject-break", default="silent_drop:S003",
+                        help="break to inject: kind:sample[:wrong_id], or 'none'")
+    parser.add_argument("--out", type=Path, default=Path("out"),
+                        help="directory for the compiled protocol + report")
+    parser.add_argument("--opentrons-sim", action="store_true",
+                        help="run the real opentrons_simulate backend if installed")
+    args = parser.parse_args(argv)
+
+    spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
+    print(_hr(f"cellforge — designing a cell for: {spec.name}"))
+
+    # 1-5. Design: solve + compile + validate + repair.
+    result = design_cell(
+        spec, default_cell_instruments(), run_opentrons_sim=args.opentrons_sim
+    )
+    print(f"\nDesign loop: {result.iterations} iteration(s), "
+          f"feasible={result.feasible}")
+    for entry in result.audit_log:
+        errs = ", ".join(entry["errors"]) or "none"
+        print(f"  iter {entry['iteration']}: instruments={entry['instruments']} "
+              f"errors=[{errs}]")
+    if result.repairs:
+        print("\nRepairs applied by the agent:")
+        for r in result.repairs:
+            print(f"  - {r}")
+
+    if not result.feasible:
+        print("\nDesign is infeasible. Outstanding diagnostics:")
+        for d in result.diagnostics:
+            if d.is_error:
+                print(f"  {d}")
+        return 1
+
+    model = result.model
+
+    # Advisory artifacts (Tier 1).
+    print(_hr("Advisory artifacts (Tier 1)"))
+    print(deck_layout_diagram(model))
+    print()
+    print(bom_table(model))
+    print()
+    print(throughput_summary(model))
+
+    # Tier 2: the compiled Opentrons protocol.
+    print(_hr("Compiled Opentrons protocol (Tier 2)"))
+    sim_note = next((d for d in result.diagnostics if d.code.startswith("SIM_")), None)
+    if sim_note:
+        print(f"[opentrons sim] {sim_note.message}\n")
+    print(result.protocol_src)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    protocol_path = args.out / "protocol.py"
+    protocol_path.write_text(result.protocol_src)
+
+    # 6. Run + Diagnostician.
+    break_spec = _parse_break(args.inject_break)
+    print(_hr("Run -> robots -> LIMS -> bioinformatics"))
+    if break_spec:
+        print(f"(injected break: {break_spec.kind} on {break_spec.sample_id}"
+              + (f" -> {break_spec.wrong_id}" if break_spec.wrong_id else "") + ")\n")
+    events = run_cell(model, break_spec)
+    report = diagnose(events, model)
+
+    print("Per-sample reconciliation:")
+    print(f"  {'sample':<8}{'cell':<7}{'handoff':<9}{'lims':<7}{'bioinf':<8}landed_as")
+    for tr in report.traces:
+        def mark(ok: bool) -> str:
+            return "ok" if ok else "MISS"
+        print(f"  {tr.sample_id:<8}{mark(tr.cell_ok):<7}{mark(tr.handoff_ok):<9}"
+              f"{mark(tr.lims_ok):<7}{mark(tr.bioinformatics_ok):<8}{tr.landed_as or '-'}")
+
+    print(_hr("Diagnostician verdict"))
+    print(report.summary)
+    for f in report.findings:
+        print(f"  {f}  [class={f.failure_class}]")
+
+    # Write a markdown report.
+    report_path = args.out / "report.md"
+    report_path.write_text(_render_report(spec, result, report))
+    print(f"\nWrote: {protocol_path}  and  {report_path}")
+    return 0
+
+
+def _render_report(spec, result, report) -> str:
+    lines = [f"# cellforge run report — {spec.name}", ""]
+    lines.append(f"- Feasible: {result.feasible}")
+    lines.append(f"- Design iterations: {result.iterations}")
+    if result.repairs:
+        lines.append("- Repairs applied:")
+        lines += [f"  - {r}" for r in result.repairs]
+    lines.append("")
+    lines.append("## Diagnostician")
+    lines.append("")
+    lines.append(report.summary)
+    lines.append("")
+    for f in report.findings:
+        lines.append(f"- **{f.code}** ({f.failure_class}): {f.message}")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
