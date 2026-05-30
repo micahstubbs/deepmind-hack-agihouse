@@ -47,9 +47,11 @@ Implementation (`cellforge/`), one commit per BUILD DIRECTIVE step:
 
 ## Pending / Blocked
 
-- Real `opentrons` package not installed (disk at 100%, 9 GB free). The
-  `--opentrons-sim` flag is wired and degrades gracefully; install
-  `pip install -e ".[opentrons]"` to enable the real simulator backend.
+- ~~Real `opentrons` package not installed (disk at 100%).~~ **Resolved:** disk
+  freed to 50 GB; installed `opentrons 9.0.0` via `pip install -e ".[opentrons]"`.
+  The real `opentrons_simulate` backend now returns `SIM_OK` on the compiled
+  PCR protocol; full suite (58 tests) green with the real simulator exercised
+  (`cellforge --opentrons-sim`).
 - Untracked `docs/security-audit.md` present locally — not authored this task; left alone.
 
 ## Next Session Context
