@@ -66,6 +66,18 @@ cellforge --inject-break none                 # clean run
 | `diagnostician.py` | §4–6 | Reconcile the timeline, localize the break |
 | `artifacts.py` | §1 | Advisory views: deck diagram, BOM, throughput (Tier 1) |
 | `cli.py` | §9 | End-to-end driver |
+| `compilers/hamilton.py` | §3 | Hamilton STAR backend — proves the IR is vendor-neutral (one model, two backends) |
+| `nl_frontend.py` | §9.1 | Plain-language assay description → `AssaySpec` (LLM-replaceable heuristic) |
+| `operator.py` | §3 | Tier-3 operator with safety fences (validation gate, interlocks, stop, rollback) |
+| `graduation.py` | §3 | Tier-graduation ledger: prediction-vs-reality promotion/demotion |
+| `log_mining.py` | §5 | Mine historical run logs for recurring failure signatures (Diagnostician bootstrap) |
+| `perception.py` | §8 | 5th grounding layer for the humanoid: vision verification + physical-safety interlocks |
+
+The model (`model.py`) also carries `CapabilitySchema`/`ParamSpec` (typed per-instrument
+capability validation), a `FlowParams` continuous-flow microfluidic primitive, and a
+`HUMANOID` instrument kind. The solver (`solver.py`) adds a deadlock-free, resource-aware
+`schedule()`. The Diagnostician (`diagnostician.py`) adds run-level count/duplicate/orphan
+reconciliation at the hand-off boundary.
 
 ## Tests
 
