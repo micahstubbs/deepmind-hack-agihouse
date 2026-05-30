@@ -61,7 +61,8 @@ class InstrumentKind(str, Enum):
     LIQUID_HANDLER = "liquid_handler"   # deck/coordinate world
     THERMOCYCLER = "thermocycler"       # state-machine world
     MICROFLUIDIC = "microfluidic"       # sealed plate-in/plate-out sub-cell
-    TRANSPORT = "transport"             # arms, tracks, the humanoid fallback
+    TRANSPORT = "transport"             # arms, tracks
+    HUMANOID = "humanoid"               # general-purpose, probabilistic fallback (design doc section 8)
 
 
 @dataclass(frozen=True)
