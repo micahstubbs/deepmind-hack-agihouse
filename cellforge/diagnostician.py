@@ -50,10 +50,20 @@ class DiagnosisReport:
     traces: list[SampleTrace]
     findings: list[Diagnostic] = field(default_factory=list)
     summary: str = ""
+    # Additive: run-level count reconciliation across the three pipeline stages.
+    # Keys: expected_count, lims_count, bio_count.
+    reconciliation: dict = field(default_factory=dict)
+    # Additive: run-level boundary findings (count mismatch, duplicates, orphans).
+    # These complement per-sample `findings`; kept separate so existing code that
+    # iterates `findings` by sample_id is not broken.
+    run_level_findings: list[Diagnostic] = field(default_factory=list)
 
     @property
     def healthy(self) -> bool:
-        return not any(f.is_error for f in self.findings)
+        return not (
+            any(f.is_error for f in self.findings)
+            or any(f.is_error for f in self.run_level_findings)
+        )
 
 
 def _expected_samples(model) -> list[str]:
@@ -67,6 +77,7 @@ def diagnose(events: list[LogEvent], model) -> DiagnosisReport:
     """Reconcile the timeline against the model and localize any break."""
     timeline = sorted(events, key=lambda e: (e.ts, _LAYER_ORDER.index(e.layer) if e.layer in _LAYER_ORDER else 9))
     expected = _expected_samples(model)
+    expected_set = set(expected)
 
     cell_failed = {e.op_id for e in events if e.layer == "cell" and e.level == "error"}
     tx = {e.sample_id: e for e in events if e.code == "TX_TO_LIMS"}
@@ -74,9 +85,21 @@ def diagnose(events: list[LogEvent], model) -> DiagnosisReport:
     lims_reject_samples = {e.sample_id for e in events if e.code == "LIMS_REJECT"}
     bio_ids = {e.lims_id for e in events if e.code == "BIO_RECEIVED"}
 
+    # --- Run-level counts for reconciliation -------------------------------- #
+    # Count unique lims_ids that were accepted (deduplicated).
+    lims_accepted_unique = {e.lims_id for e in events if e.code == "LIMS_ACCEPT"}
+    bio_received_unique = {e.lims_id for e in events if e.code == "BIO_RECEIVED"}
+
+    reconciliation = {
+        "expected_count": len(expected),
+        "lims_count": len(lims_accepted_unique),
+        "bio_count": len(bio_received_unique),
+    }
+
     traces: list[SampleTrace] = []
     findings: list[Diagnostic] = []
 
+    # --- Per-sample trace + per-sample findings ----------------------------- #
     for s in expected:
         tr = SampleTrace(sample_id=s)
         # Cell: the science ran without an instrument error.
@@ -137,8 +160,67 @@ def diagnose(events: list[LogEvent], model) -> DiagnosisReport:
                 detail={"sample_id": s, "layer": "bioinformatics"},
             ))
 
+    # --- Run-level findings (separate list so per-sample findings list is
+    #     unchanged and existing tests that iterate by sample_id keep passing) #
+    from collections import Counter
+    run_level_findings: list[Diagnostic] = []
+
+    # Count mismatch: fewer unique LIMS-accepted ids than expected samples.
+    if reconciliation["lims_count"] < reconciliation["expected_count"]:
+        run_level_findings.append(Diagnostic(
+            code="HANDOFF_COUNT_MISMATCH",
+            message=(
+                f"run-level count mismatch: expected {reconciliation['expected_count']} samples "
+                f"to land in LIMS, but only {reconciliation['lims_count']} unique record(s) accepted"
+            ),
+            failure_class=FailureClass.DESIGN_FLAW,
+            detail={
+                "expected": reconciliation["expected_count"],
+                "lims_received": reconciliation["lims_count"],
+                "layer": "handoff",
+            },
+        ))
+
+    # Duplicate detection: same lims_id appears more than once in BIO_RECEIVED.
+    bio_id_counts = Counter(
+        e.lims_id for e in events if e.code == "BIO_RECEIVED" and e.lims_id is not None
+    )
+    for lims_id, count in sorted(bio_id_counts.items()):  # sorted for determinism
+        if count > 1:
+            run_level_findings.append(Diagnostic(
+                code="HANDOFF_DUPLICATE",
+                message=(
+                    f"lims_id '{lims_id}' arrived {count} times in bioinformatics -- "
+                    f"a duplicate landing at the hand-off boundary"
+                ),
+                failure_class=FailureClass.DESIGN_FLAW,
+                detail={"lims_id": lims_id, "count": count, "layer": "handoff"},
+            ))
+
+    # Orphan detection: an id in LIMS/bio that is not an expected sample.
+    all_landed_ids = lims_accepted_unique | bio_received_unique
+    orphan_ids = all_landed_ids - expected_set
+    for orphan_id in sorted(orphan_ids):  # sorted for deterministic output
+        run_level_findings.append(Diagnostic(
+            code="LIMS_ORPHAN",
+            message=(
+                f"id '{orphan_id}' appears in LIMS/bioinformatics but does not "
+                f"correspond to any expected sample -- likely the landing site of a "
+                f"wrong-id transmission"
+            ),
+            failure_class=FailureClass.CONFIG,
+            detail={"orphan_id": orphan_id, "layer": "lims"},
+        ))
+
     summary = _summarize(expected, traces, findings)
-    return DiagnosisReport(timeline=timeline, traces=traces, findings=findings, summary=summary)
+    return DiagnosisReport(
+        timeline=timeline,
+        traces=traces,
+        findings=findings,
+        summary=summary,
+        reconciliation=reconciliation,
+        run_level_findings=run_level_findings,
+    )
 
 
 def _summarize(expected: list[str], traces: list[SampleTrace], findings: list[Diagnostic]) -> str:

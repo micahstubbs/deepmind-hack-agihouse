@@ -28,7 +28,7 @@ class LogEvent:
 
 
 # The break kinds run_cell knows how to inject (plus "none" for no break).
-VALID_BREAK_KINDS = ("silent_drop", "wrong_id", "lims_reject", "none")
+VALID_BREAK_KINDS = ("silent_drop", "wrong_id", "lims_reject", "duplicate", "none")
 
 
 @dataclass
@@ -52,6 +52,19 @@ def run_cell(model, break_spec: BreakSpec | None = None) -> list[LogEvent]:
     events: list[LogEvent] = []
     t = 0.0
     samples = _samples(model)
+
+    # --- Manifest event: record exactly how many samples this run produced -- #
+    events.append(
+        LogEvent(t, "cell", "scheduler", "info", "RUN_MANIFEST",
+                 f"run manifest: {len(samples)} samples expected",
+                 sample_id=None, lims_id=None,
+                 op_id=None)
+    )
+    # Store the sample list as a comma-separated string in the message so the
+    # Diagnostician can read back the authoritative set without re-deriving it.
+    events[-1].message = (
+        f"run manifest: {len(samples)} samples expected: {','.join(samples)}"
+    )
 
     # --- Cell layer: scheduler + instrument/driver logs per operation ------ #
     for op in model.process.topo_order():
@@ -99,5 +112,25 @@ def run_cell(model, break_spec: BreakSpec | None = None) -> list[LogEvent]:
             LogEvent(t, "bioinformatics", "bioinformatics", "info", "BIO_RECEIVED",
                      f"bioinformatics ingested {lims_id}", sample_id=s, lims_id=lims_id)
         )
+
+        if bk and bk.kind == "duplicate":
+            # The result landed a second time (e.g. a retry without dedup).
+            t += 0.1
+            events.append(
+                LogEvent(t, "handoff", inst.id, "info", "TX_TO_LIMS",
+                         f"transmit result for {s} to LIMS as {lims_id} (duplicate)",
+                         sample_id=s, lims_id=lims_id)
+            )
+            t += 1.0
+            events.append(
+                LogEvent(t, "lims", "lims", "info", "LIMS_ACCEPT",
+                         f"LIMS accepted record {lims_id} (duplicate)",
+                         sample_id=s, lims_id=lims_id)
+            )
+            events.append(
+                LogEvent(t, "bioinformatics", "bioinformatics", "info", "BIO_RECEIVED",
+                         f"bioinformatics ingested {lims_id} (duplicate)",
+                         sample_id=s, lims_id=lims_id)
+            )
 
     return events
