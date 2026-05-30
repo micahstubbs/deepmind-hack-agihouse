@@ -195,7 +195,79 @@ def biorad_cfx() -> Instrument:
     )
 
 
-# --- Microfluidics (sealed plate-in / plate-out sub-cell) ------------------ #
+# --- Microfluidics (sealed sub-cell AND first-class continuous-flow rig) --- #
+
+
+def _flow_schema() -> CapabilitySchema:
+    """Typed parameter schema for a continuous-flow ``microfluidic_flow`` capability."""
+    return CapabilitySchema(
+        params={
+            "flow_rate_ul_min": ParamSpec(
+                type="float",
+                unit="ul/min",
+                min=0.1,        # practically: at least 0.1 µL/min
+                max=10_000.0,   # syringe/pressure rig upper bound
+                required=True,
+            ),
+            "duration_s": ParamSpec(
+                type="float",
+                unit="s",
+                min=1.0,        # must run for at least 1 second
+                required=True,
+            ),
+            "chip_id": ParamSpec(
+                type="str",
+                required=False,
+            ),
+            "channels": ParamSpec(
+                type="int",
+                min=1,
+                max=64,
+                required=False,
+            ),
+        }
+    )
+
+
+def microfluidic_flow_rig() -> Instrument:
+    """A continuous-flow microfluidic rig — a first-class primitive in the IR.
+
+    Unlike ``microfluidic_subcell()``, this instrument is NOT a sealed black box;
+    it exposes ``microfluidic_flow`` as a named capability with a typed schema
+    for flow_rate_ul_min, duration_s, chip_id, and channels.  The solver assigns
+    operations with action="microfluidic_flow" here.
+
+    Representative hardware: Dolomite Mitos Pressure Pump, Elveflow OB1,
+    syringe-pump rigs.
+
+    Design doc section 7: promoted from the deferred "continuous-flow primitive"
+    to a first-class IR node.  The sealed sub-cell coexists for workflows that
+    only need plate-in / plate-out semantics.
+    """
+    return Instrument(
+        id="flow_rig",
+        kind=InstrumentKind.MICROFLUIDIC,
+        vendor="Dolomite",
+        model="Mitos-P-Pump",
+        capabilities=[
+            Capability(
+                "microfluidic_flow",
+                {
+                    "max_flow_rate_ul_min": 10_000.0,
+                    "min_flow_rate_ul_min": 0.1,
+                    "max_channels": 8,
+                },
+                schema=_flow_schema(),
+            ),
+        ],
+        deck_slots=0,
+        unit_cost_usd=25_000.0,
+        metadata={
+            "sealed": False,        # explicitly NOT a sealed sub-cell
+            "interface": "continuous_flow",
+            "chip_formats": ["microfluidic_chip", "droplet_chip"],
+        },
+    )
 
 
 def microfluidic_subcell() -> Instrument:
@@ -281,5 +353,6 @@ CATALOG = {
     "hamilton_star": hamilton_star,
     "biorad_cfx": biorad_cfx,
     "microfluidic_subcell": microfluidic_subcell,
+    "microfluidic_flow_rig": microfluidic_flow_rig,
     "transport_arm": transport_arm,
 }

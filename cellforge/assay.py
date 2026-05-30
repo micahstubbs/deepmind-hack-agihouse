@@ -20,6 +20,8 @@ _TRANSFER_S_PER_WELL = 4.0
 _MIX_S_PER_WELL = 3.0
 _THERMOCYCLE_S_PER_CYCLE = 90.0
 _MICROFLUIDIC_S_PER_SAMPLE = 6.0
+# Continuous-flow fallback: 60 s when no explicit duration_s param is provided.
+_MICROFLUIDIC_FLOW_DEFAULT_S = 60.0
 
 
 @dataclass
@@ -53,6 +55,11 @@ def _estimate_duration(action: str, params: dict, n_wells: int) -> float:
         return _THERMOCYCLE_S_PER_CYCLE * float(params.get("cycles", 1))
     if action == "microfluidic_cleanup":
         return _MICROFLUIDIC_S_PER_SAMPLE * max(n_wells, 1)
+    if action == "microfluidic_flow":
+        # Use the explicit duration_s param when provided; fall back to the
+        # per-action default.  This allows the assay spec to declare the actual
+        # chip-run time and have it propagate into the schedule unchanged.
+        return float(params.get("duration_s", _MICROFLUIDIC_FLOW_DEFAULT_S))
     return 0.0
 
 

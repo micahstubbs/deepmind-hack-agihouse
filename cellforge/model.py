@@ -60,9 +60,43 @@ class InstrumentKind(str, Enum):
 
     LIQUID_HANDLER = "liquid_handler"   # deck/coordinate world
     THERMOCYCLER = "thermocycler"       # state-machine world
-    MICROFLUIDIC = "microfluidic"       # sealed plate-in/plate-out sub-cell
+    MICROFLUIDIC = "microfluidic"       # sealed plate-in/plate-out sub-cell OR continuous-flow rig
     TRANSPORT = "transport"             # arms, tracks
     HUMANOID = "humanoid"               # general-purpose, probabilistic fallback (design doc section 8)
+
+
+# ---------------------------------------------------------------------------
+# Continuous-flow microfluidics primitive (design doc section 7 promotion)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FlowParams:
+    """Parameters for a first-class continuous-flow microfluidic operation.
+
+    Captures the semantics of a syringe/pressure-pump driven chip run as a
+    structured, typed object rather than a free-form ``params`` dict.  An
+    ``Operation`` with ``action="microfluidic_flow"`` should carry an instance
+    of this class as the value of ``params["flow"]`` (optional helper — the
+    solver and assay compiler also accept the raw dict form for backward compat
+    with AssaySpec JSON).
+
+    ``volume_dispensed_ul()`` derives total dispensed volume from flow rate and
+    duration: ``flow_rate_ul_min × (duration_s / 60)``.
+
+    Design doc section 7: promotes microfluidics from a sealed plate-in/plate-out
+    sub-cell to a *first-class* continuous-flow primitive; the sealed sub-cell
+    coexists for workflows that do not need to inspect the flow internals.
+    """
+
+    flow_rate_ul_min: float     # µL per minute
+    duration_s: float           # total run time in seconds
+    chip_id: str = ""           # chip/channel identifier (e.g. "chip_A1")
+    channels: int = 1           # number of parallel flow channels
+
+    def volume_dispensed_ul(self) -> float:
+        """Total volume dispensed: flow_rate × (duration / 60)."""
+        return self.flow_rate_ul_min * (self.duration_s / 60.0)
 
 
 @dataclass(frozen=True)
