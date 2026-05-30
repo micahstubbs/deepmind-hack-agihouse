@@ -35,3 +35,34 @@ def test_cli_clean_run_has_no_findings(tmp_path, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     assert "cleanly" in out
+
+
+def test_cli_unknown_break_kind_errors_loudly(tmp_path, capsys):
+    # Regression: a typo'd break kind used to silently report "all clean" (exit 0).
+    rc = main(["--inject-break", "silentdrop:S003", "--out", str(tmp_path)])
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert "unknown --inject-break kind" in err
+
+
+def test_cli_missing_assay_file_is_clean_error(tmp_path, capsys):
+    # Regression: a missing assay file used to dump a raw traceback.
+    rc = main(["--assay", "does_not_exist.json", "--out", str(tmp_path)])
+    captured = capsys.readouterr()
+    assert rc == 2
+    assert "assay file not found" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_cli_break_sample_not_in_assay_warns(tmp_path, capsys):
+    rc = main(["--inject-break", "silent_drop:S999", "--out", str(tmp_path)])
+    captured = capsys.readouterr()
+    assert rc == 0
+    assert "will not fire" in captured.err
+    assert "cleanly" in captured.out
+
+
+def test_cli_wrong_id_requires_target(tmp_path, capsys):
+    rc = main(["--inject-break", "wrong_id:S002", "--out", str(tmp_path)])
+    assert rc == 2
+    assert "requires a target id" in capsys.readouterr().err

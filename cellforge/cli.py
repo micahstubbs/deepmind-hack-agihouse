@@ -16,10 +16,14 @@ from cellforge.artifacts import bom_table, deck_layout_diagram, throughput_summa
 from cellforge.assay import AssaySpec
 from cellforge.catalog import default_cell_instruments
 from cellforge.diagnostician import diagnose
-from cellforge.pipeline import BreakSpec, run_cell
+from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
 
 _DEFAULT_ASSAY = Path(__file__).resolve().parents[1] / "fixtures" / "assay_pcr_prep.json"
+
+
+class CliError(Exception):
+    """A user-facing CLI error (clean message, no traceback)."""
 
 
 def _parse_break(spec: str) -> BreakSpec | None:
@@ -27,8 +31,18 @@ def _parse_break(spec: str) -> BreakSpec | None:
         return None
     parts = spec.split(":")
     kind = parts[0]
+    if kind not in VALID_BREAK_KINDS:
+        raise CliError(
+            f"unknown --inject-break kind '{kind}'. "
+            f"Valid kinds: {', '.join(VALID_BREAK_KINDS)} "
+            f"(format: kind:sample[:wrong_id])"
+        )
     sample = parts[1] if len(parts) > 1 else ""
     wrong = parts[2] if len(parts) > 2 else ""
+    if kind != "none" and not sample:
+        raise CliError(f"--inject-break {kind} requires a sample id (e.g. {kind}:S003)")
+    if kind == "wrong_id" and not wrong:
+        raise CliError("--inject-break wrong_id requires a target id (e.g. wrong_id:S002:S020)")
     return BreakSpec(kind=kind, sample_id=sample, wrong_id=wrong)
 
 
@@ -47,8 +61,29 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--opentrons-sim", action="store_true",
                         help="run the real opentrons_simulate backend if installed")
     args = parser.parse_args(argv)
+    try:
+        return _run(args)
+    except CliError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
-    spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
+
+def _run(args) -> int:
+    if not args.assay.exists():
+        raise CliError(f"assay file not found: {args.assay}")
+    try:
+        spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
+    except json.JSONDecodeError as exc:
+        raise CliError(f"assay file is not valid JSON: {args.assay} ({exc})")
+
+    break_spec = _parse_break(args.inject_break)
+    if break_spec and spec.samples and break_spec.sample_id not in spec.samples:
+        print(
+            f"warning: injected-break sample '{break_spec.sample_id}' is not in the "
+            f"assay's samples {spec.samples}; the break will not fire",
+            file=sys.stderr,
+        )
+
     print(_hr(f"cellforge — designing a cell for: {spec.name}"))
 
     # 1-5. Design: solve + compile + validate + repair.
@@ -95,7 +130,6 @@ def main(argv: list[str] | None = None) -> int:
     protocol_path.write_text(result.protocol_src)
 
     # 6. Run + Diagnostician.
-    break_spec = _parse_break(args.inject_break)
     print(_hr("Run -> robots -> LIMS -> bioinformatics"))
     if break_spec:
         print(f"(injected break: {break_spec.kind} on {break_spec.sample_id}"

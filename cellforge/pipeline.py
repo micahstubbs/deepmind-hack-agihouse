@@ -27,11 +27,15 @@ class LogEvent:
     op_id: str | None = None
 
 
+# The break kinds run_cell knows how to inject (plus "none" for no break).
+VALID_BREAK_KINDS = ("silent_drop", "wrong_id", "lims_reject", "none")
+
+
 @dataclass
 class BreakSpec:
     """A deliberately injected failure for the demo."""
 
-    kind: str                       # "silent_drop" | "wrong_id" | "lims_reject" | "none"
+    kind: str                       # one of VALID_BREAK_KINDS
     sample_id: str = ""
     wrong_id: str = ""
 
