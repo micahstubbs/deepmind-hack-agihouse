@@ -336,6 +336,127 @@ def transport_arm() -> Instrument:
     )
 
 
+# --- Humanoid (general-purpose, probabilistic fallback) -------------------- #
+
+
+def _humanoid_move_schema() -> CapabilitySchema:
+    """Typed parameter schema for the humanoid's ``move`` capability."""
+    return CapabilitySchema(
+        params={
+            "payload_g": ParamSpec(
+                type="float",
+                unit="g",
+                min=0.0,
+                max=5000.0,   # typical lab labware + contents upper bound
+                required=False,
+            ),
+        }
+    )
+
+
+def _humanoid_transfer_schema() -> CapabilitySchema:
+    """Typed parameter schema for the humanoid's ``transfer`` capability.
+
+    Volume bounds are intentionally wide: a humanoid uses manual pipettes
+    (1 µL – 5000 µL range covers all common manual pipettes).
+    """
+    return CapabilitySchema(
+        params={
+            "volume_ul": ParamSpec(
+                type="float",
+                unit="ul",
+                min=1.0,
+                max=5000.0,
+                required=False,
+            ),
+        }
+    )
+
+
+def humanoid() -> Instrument:
+    """A humanoid robot / cobotic operator — the general-purpose fallback node.
+
+    Design doc section 8: the humanoid absorbs the long tail of steps that
+    vendor-specific automation never fully solves (physical lids, touchscreens,
+    freezers, ad-hoc transfers).  In the cell model it is *just another node*,
+    but peculiar:
+
+    - **Capabilities: enormous but soft** — almost any action is possible, but
+      each is probabilistic.  ``success_probability`` in ``limits`` encodes the
+      expected per-action success rate; values are less than 1.0 for every
+      action.  The solver treats the humanoid as the *flexible resource* and
+      assigns deterministic work to fixed instruments first.
+    - **Tier-3 interlocks mandatory** — the humanoid shares workspace with
+      humans, so ``tier3_interlock_required`` is True.  The orchestrator MUST
+      call :func:`cellforge.perception.safety_check` and
+      :func:`cellforge.perception.mandatory_simulation_check` before issuing
+      any motion command.
+    - **5th grounding layer** — vision-based perception verification and
+      physical-safety interlocks are enforced by :mod:`cellforge.perception`.
+
+    Probabilistic success rates (representative values, not specs):
+      - ``move``            0.97  (plate grasps usually succeed, but not always)
+      - ``transfer``        0.92  (manual pipetting has higher variance)
+      - ``open_lid``        0.98  (simple mechanical; high but not certain)
+      - ``press_button``    0.99  (near-deterministic; still logged)
+      - ``load_instrument`` 0.95  (alignment-sensitive)
+    """
+    return Instrument(
+        id="humanoid",
+        kind=InstrumentKind.HUMANOID,
+        vendor="Universal Robots / Figure AI",   # representative cobot / humanoid vendors
+        model="UR20 / Figure-02",
+        capabilities=[
+            Capability(
+                "move",
+                {
+                    "max_payload_g": 5000.0,
+                    "success_probability": 0.97,
+                },
+                schema=_humanoid_move_schema(),
+            ),
+            Capability(
+                "transfer",
+                {
+                    "max_volume_ul": 5000.0,
+                    "min_volume_ul": 1.0,
+                    "success_probability": 0.92,
+                },
+                schema=_humanoid_transfer_schema(),
+            ),
+            Capability(
+                "open_lid",
+                {
+                    "success_probability": 0.98,
+                },
+            ),
+            Capability(
+                "press_button",
+                {
+                    "success_probability": 0.99,
+                },
+            ),
+            Capability(
+                "load_instrument",
+                {
+                    "success_probability": 0.95,
+                },
+            ),
+        ],
+        deck_slots=0,       # humanoid is not mounted on a liquid-handler deck
+        unit_cost_usd=75_000.0,
+        metadata={
+            # Section 8 flags — read by the orchestrator and grounding layer 5.
+            "probabilistic": True,
+            "simulation_mandatory": True,
+            "tier3_interlock_required": True,
+            # Operational notes for the compiler / runtime.
+            "operates_human_designed_instruments": True,
+            "long_tail_fallback": True,
+        },
+    )
+
+
 def default_cell_instruments() -> list[Instrument]:
     """The instruments present in the first-slice demo cell."""
     return [
@@ -355,4 +476,5 @@ CATALOG = {
     "microfluidic_subcell": microfluidic_subcell,
     "microfluidic_flow_rig": microfluidic_flow_rig,
     "transport_arm": transport_arm,
+    "humanoid": humanoid,
 }
