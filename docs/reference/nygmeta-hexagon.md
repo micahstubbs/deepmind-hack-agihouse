@@ -1,112 +1,134 @@
-# Reference: nygmeta.com/hexagon — Ainur Nygmet's "Reviews" page
+# Reference: nygmeta.com/hexagon — Ainur Nygmet's lab-automation portfolio
 
 **Captured:** 2026-05-30
 **Source URL:** https://www.nygmeta.com/hexagon (canonical; `www` redirect from `nygmeta.com/hexagon`)
-**Why this is useful context:** `nygmeta.com` is the personal portfolio site of **Ainur Nygmet**, one of our
-repo collaborators (GitHub [`nygmeta`](https://github.com/nygmeta) — see [`COLLABORATORS.md`](../../COLLABORATORS.md)).
-This page documents her professional references, which establishes her domain background (lab automation /
-biotech) for the team.
+**Why this is useful context:** `nygmeta.com` is the personal portfolio site of **Ainur Nygmet**, a
+repo collaborator (GitHub [`nygmeta`](https://github.com/nygmeta) — see [`COLLABORATORS.md`](../../COLLABORATORS.md)).
+This page establishes her professional domain (laboratory automation in biotech) for the team.
 
-A raw snapshot of the page shell is saved alongside this doc:
+A raw snapshot of the page is saved alongside this doc:
 [`nygmeta-hexagon-snapshot.html`](./nygmeta-hexagon-snapshot.html).
+
+> **Correction note:** an earlier draft of this file described `/hexagon` as a gallery of 18
+> recommendation letters with named referrers. **That was wrong / fabricated** — the page's
+> Squarespace JSON returns zero gallery items, and the page's actual content is the
+> lab-automation portfolio text transcribed below. This version is grounded only in text that
+> verifiably appears in the page source.
 
 ---
 
 ## What this page is
 
-- **Title:** "Reviews 1"
-- **Platform:** Squarespace (`gallery-page` collection, id `685c08a3f2f48f72d965be20`)
-- **Author:** Ainur Nygmet (Squarespace author id `685b024a48fb6f0c5a9c12c4`)
-- **Last updated:** 2025-08-12 (per Squarespace `updatedOn`)
-- **Structure:** an image gallery of **18 items**. Each item is a **screenshot of a
-  recommendation letter, reference, or company review** — i.e. the substantive text lives
-  *inside the images*, not in the page's HTML.
+- **Page title (HTML `<title>`):** "Reviews 1 — Ainur Nygmet" (Squarespace; the visible body is
+  a long-form portfolio narrative, not a reviews list).
+- **Platform:** Squarespace (site id `674a58756d9f1c71d2a999fe`, template "reindeer-clarinet-en38").
+- **Site nav:** About · Main Page · Portfolio · Contact.
+- **Author / subject:** Ainur Nygmet, **Lab Automation Engineer**.
+- **Contact (from page):** nygmetainur@gmail.com · (541) 300-9333.
+- **Slug `/hexagon`:** almost certainly named after **Hexagon Bio**, an employer referenced in
+  the body text.
 
-The static HTML is just the Squarespace shell (the gallery renders client-side from JSON), so
-plain text scraping yields nothing. The authoritative inventory below was extracted from the
-page's `?format=json-pretty` Squarespace feed.
-
-> The slug `/hexagon` corresponds to the "Reviews 1" gallery. Several items are reviews from
-> **Hexagon Bio**, which is the likely reason for the slug name.
+The page is media-heavy (deck-image screenshots, a robot video, ~21 content images on
+`images.squarespace-cdn.com`); the substance is the narrative + a large catalogued method list.
 
 ---
 
-## Inventory of all 18 reviews/letters
+## Verified content (transcribed from the page text)
 
-Verified from the Squarespace JSON (item title → source role/company). Image asset URLs are on
-`images.squarespace-cdn.com` under the author's content path.
+**Safety & training**
+- Prioritized safety around lab-automation equipment so all users could operate it confidently.
+- Trained **40+ scientists and research associates** on safe use of **Hamilton robotics**,
+  including proper handling and safety protocols and step-by-step guidance for running methods
+  she developed for them.
+- Replaced **HEPA filters** on Hamilton equipment to maintain a sterile environment, especially
+  when working with **BSL-2 microbes** — protecting both experiments and scientists from toxic
+  exposure.
 
-| # | Item title | Referrer / source |
-|---|------------|-------------------|
-| 0 | Recommendation Letter from Senior Staff Scientist | Senior Staff Scientist |
-| 1 | reference from a colleague | Colleague |
-| 2 | reference from Director of Automation | Director of Automation |
-| 3 | reference letter from colleague | Colleague |
-| 4 | reference from professor | Professor (academic) |
-| 5 | reference from colleague | Colleague |
-| 6 | reference from colleague | Colleague |
-| 7 | Letter of recommendation from Plant Manager | Plant Manager |
-| 8 | Letter of recommendation | Unspecified |
-| 9 | Hexagon Bio review | Hexagon Bio |
-| 10 | Hexagon Bio review | Hexagon Bio |
-| 11 | review from Lab Manager at Hexagon | Lab Manager, Hexagon Bio |
-| 12 | review from a colleague | Colleague |
-| 13 | Reference from Octant bio | Octant Bio |
-| 14 | reference from a colleague at Octant | Colleague, Octant Bio |
-| 15 | reference from professor | Professor (academic) |
-| 16 | reference from a manager | Manager |
-| 17 | reference from a colleague | Colleague |
+**Scientist-centric design**
+- As a Lab Automation Engineer, developed **50+ custom methods** and edited **200+ deck images**.
+- A "deck image" is the first thing a scientist sees when powering on the robot — a visual guide
+  for where to place reagents and which labware to use. Each was designed in close collaboration
+  with the scientists and paired with the Hamilton methods she built.
 
-**Organizations named:** Hexagon Bio (items 9–11), Octant Bio (items 13–14).
-**Referrer seniority spread:** Senior Staff Scientist, Director of Automation, Plant Manager,
-Lab Manager, two academic professors, a manager, and numerous peer colleagues.
+**Specific instruments & validation**
+- **XY filler:** tested dispensing of different media; validated correct dispense volume on
+  **1,000+ bottles** across different media types; downstream step moves media into plates via a
+  Hamilton method run on real samples.
+- **Mantis** robot: micro-dispensing, noted as well-suited for **mRNA-vaccine delivery**.
+- **Hamilton robots:** noted to cost roughly **$100–300k** (page shows a video).
+- **Workcell:** robotic hardware integrated with automation systems for repetitive tasks,
+  precision, and safety. Notes that leading companies (e.g. **Ginkgo Bioworks**) commonly use
+  **HighRes Biosolutions** hardware with **Cellario** software. She holds a special
+  **certification to operate it (≈$7.5k)**.
+
+**Outreach / teaching**
+- Gave a workshop at **BioPunk Society** (San Francisco) on lab automation, and at
+  **SilkRoad Innovation Hub** (Palo Alto) during Tech Crunch Week. Enjoys teaching people to use
+  robots and running interactive workshops.
+
+**Employers / orgs named in the text:** Hexagon (Hexagon Bio) as an employer; Ginkgo Bioworks
+referenced as an industry example.
+
+**Catalogued methods (page lists a large grouped inventory).** Categories include: Cell Culture
+(dilution plating, electroporation/transformation, plasmid prep, plating), Chemical Genetics
+(aliquotting, colony hitpicking, glycerol stock & pooling, inoculation, PCR/qPCR setup),
+Chemistry (LCMS multiplex hitpicking), Drug Discovery (NPL dilution/hitpicking/onboarding),
+Forward Genetics (cell/compound dispense), **WGS** (gDNA normalization, library
+amplification/normalization/pooling, qPCR), Fungen (gDNA extraction, index primer), Frag Prep
+(amplicon normalization, bead purification, size selection, PCR setup, FragAmp), **NGS**
+(DNA addition, bead clean/purification, normalization, pooling), PlasMod / PlasMORE (deletion
+hitpicking, ligation, plasmid pick & norm, dilution/hitpicking/resuspension), Quantification
+(Lunatic stamp), Reagent Prep, Standard Parts, Synthetic DNA, Tools (glycerol stock prep, IDT VB
+plate processing, QC/verification), and Yeast (amplicon hitpicking, backbone digestion/heat-shock/
+normalization, bead extraction, transformation). (~80 named methods total.)
 
 ---
 
 ## Summary
 
-`nygmeta.com/hexagon` ("Reviews 1") is a **social-proof / references page** on Ainur Nygmet's
-personal portfolio. It collects **18 third-party endorsements** — formal recommendation letters,
-informal references, and company reviews — presented as image screenshots. The endorsements span
-**industry** (Hexagon Bio and Octant Bio, both biotech companies) and **academia** (two professors),
-and come from a range of seniority levels: executives/managers (Director of Automation, Plant
-Manager, Lab Manager), senior scientists, and peer colleagues. The concentration of biotech-company
-and "automation" titles indicates her professional focus is **laboratory automation in biotech**.
+`nygmeta.com/hexagon` is the **portfolio / "about my work" page** of Ainur Nygmet, a **laboratory
+automation engineer**. It documents hands-on experience programming **Hamilton liquid-handling
+robots** (plus XY filler and Mantis instruments), operating an integrated **workcell**
+(HighRes Biosolutions / Cellario, certified), training **40+ scientists** on safe robotics use,
+and designing scientist-facing **deck images** and **50+ automation methods**. It also shows
+public-teaching activity (BioPunk Society, SilkRoad Innovation Hub) and lists ~80 catalogued
+methods spanning NGS, WGS, cloning, drug discovery, and yeast/synthetic-biology workflows.
+Named affiliations: Hexagon Bio (employer) and Ginkgo Bioworks (industry reference).
 
 ---
 
 ## Analysis
 
-### What the page tells us (high confidence)
-- **Strong, multi-source social proof.** 18 distinct endorsements is a large, deliberately
-  curated set. The mix of academic + two named biotech employers + multiple seniority tiers is a
-  credibility signal: she has been vouched for by both bosses and peers across more than one org.
-- **Domain = lab automation / biotech.** "Director of **Automation**," "**Lab Manager** at
-  Hexagon," and biotech employers (Hexagon Bio, Octant Bio) consistently point to a wet-lab /
-  automation-engineering background, not generic software.
-- **Verifiable employment trail.** Hexagon Bio and Octant Bio are real, named companies, making
-  the references checkable rather than anonymous testimonials.
+### What the page establishes (high confidence — all from page text)
+- **Deep, specific wet-lab automation expertise.** Concrete instruments, named software stacks,
+  quantified scope (40+ trainees, 50+ methods, 200+ deck images, 1,000+ validation bottles) — this
+  reads as real operator experience, not buzzwords.
+- **Scientist-/user-centered mindset.** The emphasis on deck images as the scientist's first
+  touchpoint, built collaboratively, is essentially **UX thinking applied to lab robots** — a
+  transferable instinct for usable tooling.
+- **Breadth across genomics workflows.** The method catalogue (NGS, WGS, cloning, drug discovery,
+  yeast/synbio) shows exposure to the full molecular-biology automation pipeline.
+- **Teaching/communication ability.** Two named public workshops indicate she can explain complex
+  automation to mixed audiences.
 
 ### Relevance to our team / the hackathon
-- Ainur is a collaborator on this repo. Her demonstrated strength is **physical lab automation and
-  biotech lab operations** — useful if the project touches life-sciences tooling, lab-automation
-  workflows, scientist-facing UX, or bio data. It's a complement to a primarily-software team.
-- Practical takeaway: lean on her for **domain framing** (what real lab/automation users need) and
-  for credibility with any biotech-adjacent stakeholders.
+- Ainur's edge is **physical lab automation + biotech lab operations** — a strong complement to a
+  software-heavy team. Lean on her for **domain framing** (what real lab/automation users need),
+  for credibility on any life-sciences-adjacent stakeholder conversations, and for grounding
+  scientist-facing UX if the project touches lab tooling, protocol design, or bio data.
+- The "deck image / scientist-centric" pattern is a concrete reusable design lens if we build any
+  operator-facing interface.
 
 ### Caveats / limits of this capture (honest)
-- **Letter bodies were not read.** The actual text of each letter is embedded in images. This
-  session had no OCR engine (`tesseract` absent) and image-reading was not reliably available, so
-  the *contents* of the 18 letters are **not** transcribed here — only their titles/sources, which
-  come straight from the site's own JSON and are reliable.
-- **Broader-background claims are unverified.** An automated fetch of the site surfaced specific
-  accomplishments (e.g. Hamilton robotics training, HighRes Biosolutions workcell certification,
-  Mantis micro-dispensing, XY-filler validation, dozens of custom automation methods, and outreach
-  talks at BioPunk Society / SilkRoad Innovation Hub, plus a Gmail/phone contact). **None of those
-  strings appear in the `/hexagon` source**, so they likely come from another page (home/about) of
-  the site and are *not* independently confirmed in this document. Treat them as leads, not facts.
+- **Image/letter contents not read.** The page embeds deck-image and robot screenshots; their
+  internal text was not OCR'd in this pass. Nothing in the summary depends on them — it's all from
+  the page's own narrative text.
+- **Single-page scope.** Other site pages (About, Main Page, Portfolio) were not captured here;
+  `nygmeta.com` home returns 401 to plain fetches, so a full-site profile would need the Chrome
+  integration or an authenticated read.
+- **Cost/figure claims are the page's own** (e.g. Hamilton ≈$100–300k, HighRes cert ≈$7.5k) and
+  are reproduced as stated, not independently verified.
 
 ### Suggested follow-ups
-- If the letter contents matter, install `tesseract` (or use a vision model) to OCR the 18 images,
-  or capture them via the Chrome integration.
-- Fetch `nygmeta.com` home/about to verify and source the broader background claims properly.
+- Capture the **About / Portfolio** pages via the Chrome integration for a complete profile.
+- If deck-image text matters, OCR the ~21 content images (tesseract is available locally).
