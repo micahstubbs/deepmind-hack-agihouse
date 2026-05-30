@@ -14,10 +14,45 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Optional
 
 
 class CellError(Exception):
     """Raised when the cell model is asked for something inconsistent."""
+
+
+# ---------------------------------------------------------------------------
+# Typed parameter schemas for Capability (grounding layer 1 enrichment)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ParamSpec:
+    """Declares the expected type, unit, and bounds for one capability parameter.
+
+    ``type`` is a string tag — ``"float"`` or ``"int"`` for numeric params.
+    ``unit`` is informational (e.g. ``"ul"``, ``"degC"``).
+    ``min`` / ``max`` are inclusive bounds; ``None`` means unbounded.
+    ``required`` controls whether absence triggers a validation violation.
+    """
+
+    type: str                               # "float" | "int" | "str" | …
+    unit: Optional[str] = None             # e.g. "ul", "degC", "g"
+    min: Optional[float] = None            # inclusive lower bound
+    max: Optional[float] = None            # inclusive upper bound
+    required: bool = False
+
+
+@dataclass(frozen=True)
+class CapabilitySchema:
+    """A mapping of parameter name -> ParamSpec for one Capability.
+
+    Passed as the optional ``schema`` field on a Capability.  Instruments in
+    the catalog can attach a schema without disturbing the existing ``limits``
+    dict or ``action`` field.
+    """
+
+    params: dict[str, ParamSpec] = field(default_factory=dict)
 
 
 class InstrumentKind(str, Enum):
@@ -35,10 +70,71 @@ class Capability:
 
     ``action`` is the verb an Operation requests (e.g. ``"transfer"``).
     ``limits`` carries machine-checkable bounds (e.g. ``{"max_volume_ul": 1000}``).
+
+    The optional ``schema`` attaches a typed :class:`CapabilitySchema` that
+    enables :meth:`validate_params` to produce machine-readable diagnostics.
+    Capabilities without a schema pass validation unconditionally (backward
+    compatible — existing callers that only use ``limits`` are unaffected).
     """
 
     action: str
     limits: dict[str, float | int | str] = field(default_factory=dict)
+    schema: Optional[CapabilitySchema] = field(default=None)
+
+    def validate_params(self, params: dict) -> list[str]:
+        """Validate *params* against this capability's schema.
+
+        Returns a list of human-readable violation strings — one per problem.
+        An empty list means the params are valid.
+
+        Backward-compat guarantee: if no ``schema`` was attached, always
+        returns ``[]`` regardless of what ``params`` contains.
+        """
+        if self.schema is None:
+            return []
+
+        violations: list[str] = []
+
+        for name, spec in self.schema.params.items():
+            value = params.get(name)
+
+            # Missing required param
+            if value is None:
+                if spec.required:
+                    violations.append(
+                        f"'{name}' is required but was not provided"
+                    )
+                continue
+
+            # Type check for numeric params
+            if spec.type in ("float", "int"):
+                if not isinstance(value, (int, float)):
+                    violations.append(
+                        f"'{name}' must be numeric ({spec.type})"
+                        + (f" [{spec.unit}]" if spec.unit else "")
+                        + f", got {type(value).__name__}"
+                    )
+                    continue  # skip range check if wrong type
+
+            # Range bounds
+            numeric_value = float(value) if isinstance(value, (int, float)) else None
+            if numeric_value is not None:
+                if spec.min is not None and numeric_value < spec.min:
+                    violations.append(
+                        f"'{name}' value {value}"
+                        + (f" {spec.unit}" if spec.unit else "")
+                        + f" is below minimum {spec.min}"
+                        + (f" {spec.unit}" if spec.unit else "")
+                    )
+                elif spec.max is not None and numeric_value > spec.max:
+                    violations.append(
+                        f"'{name}' value {value}"
+                        + (f" {spec.unit}" if spec.unit else "")
+                        + f" exceeds maximum {spec.max}"
+                        + (f" {spec.unit}" if spec.unit else "")
+                    )
+
+        return violations
 
 
 @dataclass

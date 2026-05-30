@@ -11,7 +11,54 @@ as the "vendor #2" proof that the IR is not Opentrons-shaped.
 
 from __future__ import annotations
 
-from cellforge.model import Capability, Instrument, InstrumentKind
+from cellforge.model import (
+    Capability,
+    CapabilitySchema,
+    Instrument,
+    InstrumentKind,
+    ParamSpec,
+)
+
+
+# ---------------------------------------------------------------------------
+# Reusable schema helpers
+# ---------------------------------------------------------------------------
+
+
+def _transfer_schema(min_ul: float, max_ul: float) -> CapabilitySchema:
+    """Typed parameter schema for a liquid-handler ``transfer`` capability."""
+    return CapabilitySchema(
+        params={
+            "volume_ul": ParamSpec(
+                type="float",
+                unit="ul",
+                min=min_ul,
+                max=max_ul,
+                required=True,
+            ),
+        }
+    )
+
+
+def _mix_schema(max_ul: float) -> CapabilitySchema:
+    """Typed parameter schema for a liquid-handler ``mix`` capability."""
+    return CapabilitySchema(
+        params={
+            "volume_ul": ParamSpec(
+                type="float",
+                unit="ul",
+                min=1.0,
+                max=max_ul,
+                required=False,
+            ),
+            "mix_cycles": ParamSpec(
+                type="int",
+                min=1,
+                max=50,
+                required=False,
+            ),
+        }
+    )
 
 # --- Liquid handlers (deck/coordinate world) ------------------------------- #
 
@@ -28,8 +75,16 @@ def opentrons_ot2() -> Instrument:
         vendor="Opentrons",
         model="OT-2",
         capabilities=[
-            Capability("transfer", {"max_volume_ul": 300, "min_volume_ul": 1}),
-            Capability("mix", {"max_volume_ul": 300}),
+            Capability(
+                "transfer",
+                {"max_volume_ul": 300, "min_volume_ul": 1},
+                schema=_transfer_schema(min_ul=1.0, max_ul=300.0),
+            ),
+            Capability(
+                "mix",
+                {"max_volume_ul": 300},
+                schema=_mix_schema(max_ul=300.0),
+            ),
         ],
         deck_slots=11,
         unit_cost_usd=10_000.0,
@@ -61,8 +116,16 @@ def opentrons_flex() -> Instrument:
     inst.model = "Flex"
     inst.deck_slots = 12
     inst.capabilities = [
-        Capability("transfer", {"max_volume_ul": 1000, "min_volume_ul": 1}),
-        Capability("mix", {"max_volume_ul": 1000}),
+        Capability(
+            "transfer",
+            {"max_volume_ul": 1000, "min_volume_ul": 1},
+            schema=_transfer_schema(min_ul=1.0, max_ul=1000.0),
+        ),
+        Capability(
+            "mix",
+            {"max_volume_ul": 1000},
+            schema=_mix_schema(max_ul=1000.0),
+        ),
     ]
     inst.metadata = {**inst.metadata, "robot": "Flex", "api_level": "2.18"}
     return inst
@@ -76,8 +139,16 @@ def hamilton_star() -> Instrument:
         vendor="Hamilton",
         model="STAR",
         capabilities=[
-            Capability("transfer", {"max_volume_ul": 1000, "min_volume_ul": 1}),
-            Capability("mix", {"max_volume_ul": 1000}),
+            Capability(
+                "transfer",
+                {"max_volume_ul": 1000, "min_volume_ul": 1},
+                schema=_transfer_schema(min_ul=1.0, max_ul=1000.0),
+            ),
+            Capability(
+                "mix",
+                {"max_volume_ul": 1000},
+                schema=_mix_schema(max_ul=1000.0),
+            ),
         ],
         deck_slots=30,
         unit_cost_usd=120_000.0,
@@ -96,7 +167,27 @@ def biorad_cfx() -> Instrument:
         vendor="Bio-Rad",
         model="CFX96",
         capabilities=[
-            Capability("thermocycle", {"max_cycles": 99, "min_temp_c": 4, "max_temp_c": 100}),
+            Capability(
+                "thermocycle",
+                {"max_cycles": 99, "min_temp_c": 4, "max_temp_c": 100},
+                schema=CapabilitySchema(
+                    params={
+                        "cycles": ParamSpec(
+                            type="int",
+                            min=1,
+                            max=99,
+                            required=True,
+                        ),
+                        "temp_c": ParamSpec(
+                            type="float",
+                            unit="degC",
+                            min=4.0,
+                            max=100.0,
+                            required=False,
+                        ),
+                    }
+                ),
+            ),
         ],
         deck_slots=0,
         unit_cost_usd=35_000.0,
@@ -119,7 +210,20 @@ def microfluidic_subcell() -> Instrument:
         vendor="Standard BioTools",
         model="sealed-subcell",
         capabilities=[
-            Capability("microfluidic_cleanup", {"max_samples": 96}),
+            Capability(
+                "microfluidic_cleanup",
+                {"max_samples": 96},
+                schema=CapabilitySchema(
+                    params={
+                        "sample_count": ParamSpec(
+                            type="int",
+                            min=1,
+                            max=96,
+                            required=False,
+                        ),
+                    }
+                ),
+            ),
         ],
         deck_slots=0,
         unit_cost_usd=80_000.0,
@@ -137,7 +241,23 @@ def transport_arm() -> Instrument:
         kind=InstrumentKind.TRANSPORT,
         vendor="PreciseFlex",
         model="PF400",
-        capabilities=[Capability("move", {"max_payload_g": 1200})],
+        capabilities=[
+            Capability(
+                "move",
+                {"max_payload_g": 1200},
+                schema=CapabilitySchema(
+                    params={
+                        "payload_g": ParamSpec(
+                            type="float",
+                            unit="g",
+                            min=0.0,
+                            max=1200.0,
+                            required=False,
+                        ),
+                    }
+                ),
+            ),
+        ],
         deck_slots=0,
         unit_cost_usd=45_000.0,
         metadata={},
