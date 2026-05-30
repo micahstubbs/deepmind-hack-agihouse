@@ -1,0 +1,32 @@
+{
+  "name": "PCR amplification prep",
+  "labware": [
+    { "id": "tips", "kind": "tiprack" },
+    { "id": "reagents", "kind": "reservoir" },
+    { "id": "samples", "kind": "pcr_plate" },
+    { "id": "pcr_plate", "kind": "pcr_plate" }
+  ],
+  "samples": ["S001", "S002", "S003", "S004"],
+  "steps": [
+    {
+      "id": "add_mastermix",
+      "action": "transfer",
+      "params": { "volume_ul": 18, "source": "reagents", "dest": "pcr_plate", "reagent": "mastermix" }
+    },
+    {
+      "id": "add_template",
+      "action": "transfer",
+      "params": { "volume_ul": 2, "source": "samples", "dest": "pcr_plate", "reagent": "template" }
+    },
+    {
+      "id": "amplify",
+      "action": "thermocycle",
+      "params": { "cycles": 30, "denature_c": 95, "anneal_c": 55, "extend_c": 72, "input": "pcr_plate", "output": "pcr_plate" }
+    },
+    {
+      "id": "cleanup",
+      "action": "microfluidic_cleanup",
+      "params": { "input": "pcr_plate", "output": "pcr_plate" }
+    }
+  ]
+}
