@@ -14,3 +14,7 @@ Team members and access status for `micahstubbs/deepmind-hack-agihouse` (private
 - **Will Stark:** Invited via GitHub username `WillStark` (id 18605667). GitHub collaborator invites are sent by username, not email, so the `WillStark` account has not been verified as tied to `willstark.lab@gmail.com`. Confirm the invite reaches the right person.
 - **Karen Ma:** Invited via GitHub username `KarenMa0121` with write access.
 - **Ainur Nygmet:** Invited via GitHub username `nygmeta` (id 60275456) with write access.
+
+## Domain expertise
+
+- **Ainur Nygmet — CRISPR.** Team domain expert on CRISPR, the worked-example SOP (standard operating procedure) the demo is built around. Owns keeping the example assay scientifically correct. See `docs/plans/2026-05-30-lab-automation-cell-agent-design.md` (BUILD DIRECTIVE).

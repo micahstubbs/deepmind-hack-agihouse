@@ -246,7 +246,12 @@ IR's first compile target) and `opentrons_simulate` (a real simulator that
 validates protocols and emits structured errors).
 
 1. **Bench scientist describes an assay** in plain terms → agent builds the
-   **Process** graph.
+   **Process** graph. **Example SOP for the demo: a CRISPR workflow** (the
+   plain-language standard operating procedure the bench scientist types in).
+   CRISPR is the worked example we build the slice around. **Ainur Nygmet is the
+   team's domain expert on CRISPR** and owns getting the SOP scientifically
+   right. This choice is provisional — see the open beads issue to review it and
+   swap in a different example if CRISPR turns out not to fit the slice cleanly.
 2. **Catalog** holds: Opentrons OT-2/Flex (full capability model), one
    thermocycler (state-machine model), one **sealed microfluidic sub-cell**
    (plate-in/plate-out black box), and a transport step.
