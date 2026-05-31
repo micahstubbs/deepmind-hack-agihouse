@@ -35,7 +35,7 @@ manuals. "Equivalent doc for each" = the canonical public version on the NCI por
 
 | Referenced in M-102 | What it is | Equivalent public doc (found) |
 |---|---|---|
-| **SOP D-100** — "Data reduction of Indirect ELISA results" (§7.4.5, §8.1.5) | The data-reduction SOP that consumes M-102's A450 readings | NCI ACL "D-" series SOP, hosted on antibodies.cancer.gov. **Direct download URL not yet captured** — needs a portal browse (see issue). Confirmed it exists and is referenced across portal ELISA records. |
+| **SOP D-100** — "Data reduction of Indirect ELISA results" (§7.4.5, §8.1.5) | The data-reduction SOP that consumes M-102's A450 readings | **Not published on the public portal** (verified 2026-05-30, issue `p65`/`1pe`). The antibody detail pages (e.g. CPTC-NF1-1) and the DCTD reagents page list only the **method** SOPs (M-series + equipment) under `file/download/characterization_image_sop/…`; no D-series / data-reduction SOP is exposed. D-100 is an internal SOP cited *inside* M-102.1 but not downloadable — obtaining it needs the ACL contact (cancer.proteomics@mail.nih.gov). |
 | Equipment: BioRad iMark microplate reader manual (§8.1.1) | Vendor operation manual | BioRad product documentation (vendor site) |
 | Equipment: BioRad Immunowash washer manual (§8.1.2) | Vendor operation manual | BioRad product documentation (vendor site) |
 | Equipment: Boekel Jitterbug shaker/incubator manual (§8.1.3) | Vendor operation manual | Boekel Scientific product documentation (vendor site) |
@@ -73,7 +73,8 @@ SPR/BLI, immuno-MS, RPPA. Equivalent public SOPs confirmed on antibodies.cancer.
 | **M-146** | (16-page SOP) | `c01d857693158e608ec9c394750a18a6` |
 | **M-147** | (7-page SOP) | `7e309aa7ce42cfb0a1d4d5946239a334` |
 | **R-119** | vendor SOP series | `a9d3e3989dba311edf588ca02ef1331d` (vendor_sop path) |
-| **D-100** | Data reduction of Indirect ELISA results | exists; direct URL to be captured via portal browse |
+| **D-100** | Data reduction of Indirect ELISA results | **not on public portal** — internal SOP cited by M-102.1 §7.4.5/§8.1.5; needs ACL contact (see `1pe`) |
+| **M-102 (newer)** | Evaluation using Indirect ELISA (current antibody-page variant) | `7e635b4a142e5d6ac711c79a77a2e203` (253.7 KB, linked from CPTC-NF1-1) |
 
 Modern method SOPs also seen on antibody detail pages (e.g. CPTC-NF1-1): **BLI (Octet Red96e)**,
 **SPR (Biacore T200)**, **Imaging Mass Cytometry (Maxpar labeling + FFPE staining)**, **IHC of
@@ -82,13 +83,34 @@ NCI60 CMA/TMA**, **Human Protein Atlas evaluation**, **IF (EVOS M5000)**, **Indi
 
 ---
 
+## Cached SOP text fixtures (OCR / text extraction — issue `p65`)
+
+Searchable/citable text for every SOP PDF cached in this repo lives under
+`docs/reference/sops/text/`:
+
+| Text fixture | Source PDF | Method |
+|---|---|---|
+| `M-102.1-indirect-elisa.txt` | `M-102 Evaluation using Indirect ELISA.pdf` (repo root, v1, 5 pp.) | `pdftotext` (this PDF has a clean text layer — no OCR needed) |
+| `M-102.3-indirect-elisa.txt` | `sops/M-102.3-indirect-elisa.pdf` (v3, 6 pp.) | tesseract OCR (commit 301d43c) |
+| `M-103.2-western-blot.txt` | `sops/M-103.2-western-blot.pdf` (v2) | tesseract OCR (commit 301d43c) |
+
+The M-102.1 text confirms the worked example's instrument grounding: §8.1.1 names
+the **BioRad iMark** microplate reader and §8.1.3 the **Boekel Scientific Jitterbug**
+shaker/incubator — exactly the `biorad_imark` / `boekel_jitterbug` catalog
+instruments encoded for the `plate_read` / `incubate` actions (issue `iyq`).
+
 ## Honest gaps (what I did NOT fully resolve)
 
-- **D-100 direct download URL** not captured — the portal references it everywhere but I didn't land
-  the exact file hash. Needs an interactive portal browse or the ACL contact (cancer.proteomics@mail.nih.gov).
-- **Portal SOP PDFs are image-based** (scanned) — WebFetch can't OCR them, so the *contents* of the
-  sibling SOPs (D-100, M-103, etc.) are not transcribed here, only their identity + download URLs.
-  Local `tesseract` is available if we want to OCR any of them.
+- **D-100 is not obtainable from public sources** (verified 2026-05-30). It is an
+  internal data-reduction SOP cited by M-102.1 (§7.4.5/§8.1.5) but is **not** among
+  the method SOPs the portal exposes for download; the antibody detail pages and the
+  DCTD reagents page list only M-series + equipment SOPs. So there is no PDF to OCR
+  until someone obtains it from the ACL contact (cancer.proteomics@mail.nih.gov) —
+  this is the live blocker on `1pe`, and therefore on the D-100 half of `p65`.
+  (Note M-102.3 already dropped the explicit D-100 citation in favor of a generic
+  "data analysis spreadsheet", so D-100 may be effectively superseded.)
+- **Other portal SOP PDFs are image-based** (scanned) — `tesseract` (installed) is
+  the path for any we choose to cache and transcribe later.
 - Titles for M-121/125/136/137/140/146/147 are not all confirmed (numbers + page counts + URLs only).
 
 ## Suggested next steps (handed to beads)
