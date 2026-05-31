@@ -93,3 +93,13 @@ def test_cli_hamilton_off_by_default(tmp_path, capsys):
     assert rc == 0
     assert "Hamilton STAR method" not in out
     assert not (tmp_path / "method_hamilton.txt").exists()
+
+
+def test_cli_shows_handoff_reconciliation_and_run_level_finding(tmp_path, capsys):
+    rc = main(["--inject-break", "silent_drop:S003", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "hand-off reconciliation:" in out
+    assert "landed_in_LIMS=3" in out
+    assert "HANDOFF_COUNT_MISMATCH" in out
+    assert "(run-level)" in out

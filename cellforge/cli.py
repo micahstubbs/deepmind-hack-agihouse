@@ -169,8 +169,17 @@ def _run(args) -> int:
 
     print(_hr("Diagnostician verdict"))
     print(report.summary)
+    rec = getattr(report, "reconciliation", None)
+    if rec:
+        print(
+            f"hand-off reconciliation: produced={rec.get('expected_count')} "
+            f"landed_in_LIMS={rec.get('lims_count')} "
+            f"reached_bioinformatics={rec.get('bio_count')}"
+        )
     for f in report.findings:
         print(f"  {f}  [class={f.failure_class}]")
+    for f in getattr(report, "run_level_findings", []):
+        print(f"  {f}  [class={f.failure_class}]  (run-level)")
 
     # Write a markdown report.
     report_path = args.out / "report.md"
@@ -191,8 +200,17 @@ def _render_report(spec, result, report) -> str:
     lines.append("")
     lines.append(report.summary)
     lines.append("")
+    rec = getattr(report, "reconciliation", None)
+    if rec:
+        lines.append(
+            f"- Hand-off reconciliation: produced {rec.get('expected_count')}, "
+            f"landed in LIMS {rec.get('lims_count')}, "
+            f"reached bioinformatics {rec.get('bio_count')}"
+        )
     for f in report.findings:
         lines.append(f"- **{f.code}** ({f.failure_class}): {f.message}")
+    for f in getattr(report, "run_level_findings", []):
+        lines.append(f"- **{f.code}** ({f.failure_class}, run-level): {f.message}")
     return "\n".join(lines) + "\n"
 
 
