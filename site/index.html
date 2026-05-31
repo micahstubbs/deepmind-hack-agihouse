@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LabSpine - Canonical control model for automated labs</title>
+    <meta
+      name="description"
+      content="LabSpine designs, validates, compiles, and diagnoses heterogeneous lab automation workcells from one canonical model."
+    >
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="LabSpine home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>LabSpine</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#model">Model</a>
+        <a href="#diagnostics">Diagnostics</a>
+        <a href="#demo">Demo</a>
+        <a href="#deploy">Deploy</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">labspine.ai</p>
+          <h1 id="hero-title">LabSpine</h1>
+          <p class="hero-lede">
+            The canonical control model for robot-powered biology.
+          </p>
+          <p class="hero-body">
+            Design a heterogeneous workcell, compile it into real instrument
+            protocols, validate against simulation, and read the logs back when
+            the pipeline breaks.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <a class="button primary" href="#demo">
+              <span aria-hidden="true">Run</span>
+              Try the diagnostic path
+            </a>
+            <a class="button secondary" href="#model">
+              <span aria-hidden="true">Map</span>
+              See the model
+            </a>
+          </div>
+        </div>
+        <div class="hero-proof" aria-label="Current proof points">
+          <div>
+            <strong>1 IR</strong>
+            <span>topology + capabilities + process</span>
+          </div>
+          <div>
+            <strong>2 backends</strong>
+            <span>Opentrons today, Hamilton next</span>
+          </div>
+          <div>
+            <strong>4 layers</strong>
+            <span>robot -> hand-off -> LIMS -> bioinformatics</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="intro-band" aria-label="Product summary">
+        <div class="intro-inner">
+          <p>
+            Labs do not fail in one place. A plate can run correctly, disappear
+            at the hand-off, land under the wrong sample ID, and surface later
+            as bad bioinformatics. LabSpine follows the sample through the whole
+            chain.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="model" aria-labelledby="model-title">
+        <div class="section-heading">
+          <p class="eyebrow">canonical cell model</p>
+          <h2 id="model-title">One spine, many instruments.</h2>
+        </div>
+        <div class="model-grid">
+          <article class="model-card">
+            <span class="card-index">01</span>
+            <h3>Topology</h3>
+            <p>
+              Instruments, deck positions, plate hotels, reachable transfer
+              points, transport arms, and physical hand-off edges.
+            </p>
+          </article>
+          <article class="model-card">
+            <span class="card-index">02</span>
+            <h3>Capabilities</h3>
+            <p>
+              Operation ranges, labware support, heads, consumables, throughput,
+              I/O contracts, and vendor-specific limits.
+            </p>
+          </article>
+          <article class="model-card">
+            <span class="card-index">03</span>
+            <h3>Process</h3>
+            <p>
+              The assay as a dependency graph with timing constraints, sample
+              identity, labware lifecycle, and resource needs.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="split-section" id="diagnostics" aria-labelledby="diagnostics-title">
+        <div class="split-copy">
+          <p class="eyebrow">validate, repair, diagnose</p>
+          <h2 id="diagnostics-title">The agent proposes. The model decides.</h2>
+          <p>
+            LabSpine treats LLMs as proposers, not authorities. Every design
+            becomes a structured patch to the model, then passes through catalog
+            checks, solver constraints, simulation, and human gates.
+          </p>
+        </div>
+        <div class="flow-board" aria-label="LabSpine workflow">
+          <div class="flow-row">
+            <span>Assay request</span>
+            <b>Process DAG</b>
+          </div>
+          <div class="flow-row">
+            <span>Cell model</span>
+            <b>Solver + deck layout</b>
+          </div>
+          <div class="flow-row">
+            <span>Compiler</span>
+            <b>Opentrons protocol</b>
+          </div>
+          <div class="flow-row">
+            <span>Validation</span>
+            <b>Repair loop</b>
+          </div>
+          <div class="flow-row">
+            <span>Run logs</span>
+            <b>Break localization</b>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" id="demo" aria-labelledby="demo-title">
+        <div class="section-heading">
+          <p class="eyebrow">interactive proof path</p>
+          <h2 id="demo-title">Where did the sample break?</h2>
+        </div>
+        <div class="demo-shell">
+          <div class="scenario-panel">
+            <button class="scenario-button is-active" data-scenario="silent_drop" type="button">
+              <span aria-hidden="true">Drop</span>
+              Silent hand-off drop
+            </button>
+            <button class="scenario-button" data-scenario="wrong_id" type="button">
+              <span aria-hidden="true">ID</span>
+              Wrong sample ID
+            </button>
+            <button class="scenario-button" data-scenario="lims_reject" type="button">
+              <span aria-hidden="true">LIMS</span>
+              LIMS rejection
+            </button>
+            <button class="scenario-button" data-scenario="clean" type="button">
+              <span aria-hidden="true">OK</span>
+              Clean run
+            </button>
+          </div>
+          <div class="diagnostic-panel" aria-live="polite">
+            <div class="finding-header">
+              <p class="eyebrow">diagnostician verdict</p>
+              <h3 id="finding-title">Localized to hand-off</h3>
+              <p id="finding-copy">
+                Sample S003 completed the cell run but never produced a
+                matching LIMS hand-off event.
+              </p>
+            </div>
+            <div class="sample-thread" id="sample-thread" aria-label="Sample path"></div>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr>
+                    <th>Sample</th>
+                    <th>Cell</th>
+                    <th>Hand-off</th>
+                    <th>LIMS</th>
+                    <th>Bioinformatics</th>
+                    <th>Landed as</th>
+                  </tr>
+                </thead>
+                <tbody id="trace-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section deploy-section" id="deploy" aria-labelledby="deploy-title">
+        <div class="section-heading">
+          <p class="eyebrow">labspine.ai</p>
+          <h2 id="deploy-title">Ready for a static launch.</h2>
+        </div>
+        <div class="deploy-grid">
+          <article>
+            <h3>What the site says</h3>
+            <p>
+              LabSpine is a control-plane product for automated labs: one model
+              that supports design, validation, compiler output, and operational
+              diagnostics.
+            </p>
+          </article>
+          <article>
+            <h3>What the demo proves</h3>
+            <p>
+              A thin vertical slice already compiles real Opentrons protocol
+              code, validates it, repairs infeasible designs, and localizes
+              sample failures across the pipeline.
+            </p>
+          </article>
+          <article>
+            <h3>What comes next</h3>
+            <p>
+              Connect the domain to a static host, add a contact path, then
+              replace the fixture diagnostic demo with live run artifacts from
+              the repo.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>LabSpine</span>
+      <span>Canonical model for automated labs.</span>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
