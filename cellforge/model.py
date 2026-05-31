@@ -61,6 +61,8 @@ class InstrumentKind(str, Enum):
     LIQUID_HANDLER = "liquid_handler"   # deck/coordinate world
     THERMOCYCLER = "thermocycler"       # state-machine world
     MICROFLUIDIC = "microfluidic"       # sealed plate-in/plate-out sub-cell OR continuous-flow rig
+    INCUBATOR = "incubator"             # timed thermal/shaking holds (ELISA block + antibody binds)
+    READER = "reader"                   # plate reader: absorbance/fluorescence readout (the assay result)
     TRANSPORT = "transport"             # arms, tracks
     HUMANOID = "humanoid"               # general-purpose, probabilistic fallback (design doc section 8)
 

@@ -57,12 +57,17 @@ def test_hamilton_is_modelled_like_opentrons_but_different_driver():
     assert star.metadata["driver"] == "VENUS"
 
 
-def test_default_cell_has_four_paradigms():
+def test_default_cell_paradigms():
+    # The demo cell covers both worked examples: the PCR/CRISPR path
+    # (liquid handler + thermocycler + microfluidic + transport) and the M-102
+    # Indirect ELISA path, which adds the incubator and plate reader.
     kinds = {i.kind for i in default_cell_instruments()}
     assert kinds == {
         InstrumentKind.LIQUID_HANDLER,
         InstrumentKind.THERMOCYCLER,
         InstrumentKind.MICROFLUIDIC,
+        InstrumentKind.INCUBATOR,
+        InstrumentKind.READER,
         InstrumentKind.TRANSPORT,
     }
 

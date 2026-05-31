@@ -303,6 +303,89 @@ def microfluidic_subcell() -> Instrument:
     )
 
 
+# --- Incubators + readers (ELISA-grounding ancillary) ---------------------- #
+
+
+def boekel_jitterbug() -> Instrument:
+    """Boekel Jitterbug shaker-incubator — the ``incubate`` instrument.
+
+    Real equipment named in NCI SOP M-102 (Indirect ELISA, §8.1.3): the block
+    and antibody-binding steps are timed holds, optionally shaken.  Modelled as
+    a dedicated INCUBATOR node so the solver routes ``incubate`` ops here and
+    injects transport to/from the liquid handler — the same multi-instrument
+    story thermocycling tells, grounded in the actual SOP's hardware.
+    """
+    return Instrument(
+        id="incubator",
+        kind=InstrumentKind.INCUBATOR,
+        vendor="Boekel",
+        model="Jitterbug",
+        capabilities=[
+            Capability(
+                "incubate",
+                {"max_temp_c": 60, "min_temp_c": 4, "max_duration_min": 1440},
+                schema=CapabilitySchema(
+                    params={
+                        "duration_min": ParamSpec(
+                            type="float",
+                            unit="min",
+                            min=0.0,
+                            max=1440.0,
+                            required=True,
+                        ),
+                        "temp_c": ParamSpec(
+                            type="float",
+                            unit="degC",
+                            min=4.0,
+                            max=60.0,
+                            required=False,
+                        ),
+                    }
+                ),
+            ),
+        ],
+        deck_slots=0,
+        unit_cost_usd=3_500.0,
+        metadata={"shaking": True, "block": "96-well"},
+    )
+
+
+def biorad_imark() -> Instrument:
+    """BioRad iMark microplate reader — the ``plate_read`` instrument.
+
+    Real equipment named in NCI SOP M-102 (§8.1.1): the assay's actual result
+    is the A450 absorbance read.  Modelled as a READER node; the readout value
+    is what the hand-off layer transmits to LIMS, so the Diagnostician's
+    cell -> LIMS -> bioinformatics reconciliation is reconciling *this result*.
+    """
+    return Instrument(
+        id="reader",
+        kind=InstrumentKind.READER,
+        vendor="Bio-Rad",
+        model="iMark",
+        capabilities=[
+            Capability(
+                "plate_read",
+                {"min_wavelength_nm": 400, "max_wavelength_nm": 750},
+                schema=CapabilitySchema(
+                    params={
+                        "wavelength_nm": ParamSpec(
+                            type="int",
+                            unit="nm",
+                            min=400,
+                            max=750,
+                            required=True,
+                        ),
+                    }
+                ),
+            ),
+        ],
+        deck_slots=0,
+        unit_cost_usd=8_000.0,
+        metadata={"readout": "absorbance", "channels": "single"},
+    )
+
+
 # --- Transport + ancillary ------------------------------------------------- #
 
 
@@ -458,11 +541,21 @@ def humanoid() -> Instrument:
 
 
 def default_cell_instruments() -> list[Instrument]:
-    """The instruments present in the first-slice demo cell."""
+    """The instruments present in the demo cell.
+
+    Covers both worked examples: the liquid handler + thermocycler +
+    microfluidic sub-cell + transport arm exercise the PCR/CRISPR path, and the
+    incubator + plate reader add what the M-102 Indirect ELISA worked example
+    needs (block/antibody incubations and the A450 readout).  Instruments not
+    used by a given assay simply never get assignments and never appear in its
+    BOM.
+    """
     return [
         opentrons_ot2(),
         biorad_cfx(),
         microfluidic_subcell(),
+        boekel_jitterbug(),
+        biorad_imark(),
         transport_arm(),
     ]
 
@@ -475,6 +568,8 @@ CATALOG = {
     "biorad_cfx": biorad_cfx,
     "microfluidic_subcell": microfluidic_subcell,
     "microfluidic_flow_rig": microfluidic_flow_rig,
+    "boekel_jitterbug": boekel_jitterbug,
+    "biorad_imark": biorad_imark,
     "transport_arm": transport_arm,
     "humanoid": humanoid,
 }

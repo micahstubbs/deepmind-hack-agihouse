@@ -22,6 +22,10 @@ _THERMOCYCLE_S_PER_CYCLE = 90.0
 _MICROFLUIDIC_S_PER_SAMPLE = 6.0
 # Continuous-flow fallback: 60 s when no explicit duration_s param is provided.
 _MICROFLUIDIC_FLOW_DEFAULT_S = 60.0
+# Incubation (ELISA block + antibody binds): the spec declares ``duration_min``.
+_INCUBATE_S_PER_MIN = 60.0
+# A plate read (e.g. A450 absorbance) is quick and fixed-cost.
+_PLATE_READ_S = 30.0
 
 
 @dataclass
@@ -60,6 +64,10 @@ def _estimate_duration(action: str, params: dict, n_wells: int) -> float:
         # per-action default.  This allows the assay spec to declare the actual
         # chip-run time and have it propagate into the schedule unchanged.
         return float(params.get("duration_s", _MICROFLUIDIC_FLOW_DEFAULT_S))
+    if action == "incubate":
+        return _INCUBATE_S_PER_MIN * float(params.get("duration_min", 0))
+    if action == "plate_read":
+        return _PLATE_READ_S
     return 0.0
 
 

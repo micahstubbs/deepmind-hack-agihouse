@@ -121,6 +121,24 @@ _RE_CLEANUP = re.compile(
     re.IGNORECASE,
 )
 
+# Incubate detector: the word + a duration in minutes.  Duration and the
+# optional temperature are extracted by ``_parse_incubate`` independently of
+# their order, so "incubate 60 min at 37" and "incubate at 37 for 60 min" both
+# parse.
+_RE_INCUBATE = re.compile(r"\bincubate\b.*?\d+(?:\.\d+)?\s*min", re.IGNORECASE)
+_RE_INCUBATE_MIN = re.compile(r"(?P<min>\d+(?:\.\d+)?)\s*min(?:ute)?s?", re.IGNORECASE)
+_RE_INCUBATE_TEMP = re.compile(r"\bat\s+(?P<temp>\d+(?:\.\d+)?)", re.IGNORECASE)
+
+# Plate read:  "read absorbance at 450 nm"  /  "read A450"  /  "read OD at 450".
+# The bare "a" alternative is anchored to digits (``a(?=\d)``) so a line that
+# merely contains the word "read" plus a number (e.g. "read barcode 42") is not
+# misparsed as an absorbance read.  The full wavelength is captured (``\d+``) so
+# an out-of-range value yields a faithful error instead of a silent truncation.
+_RE_READ = re.compile(
+    r"\bread\b.*?(?:absorbance|fluorescence|\bod\b|a(?=\d))[^\d]*(?P<nm>\d+)",
+    re.IGNORECASE,
+)
+
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
@@ -180,6 +198,25 @@ def _parse_thermocycle(line: str) -> dict | None:
         params["denature_c"] = int(m.group("d"))
         params["anneal_c"] = int(m.group("a"))
         params["extend_c"] = int(m.group("e"))
+    return params
+
+
+def _parse_incubate(line: str) -> dict | None:
+    """Extract incubate params (duration required, temperature optional).
+
+    Order-independent: the duration (``N min``) and the temperature (``at N``)
+    are searched separately, so both "incubate 60 min at 37" and "incubate at 37
+    for 60 min" yield ``{duration_min, temp_c}``.
+    """
+    if not _RE_INCUBATE.search(line):
+        return None
+    m = _RE_INCUBATE_MIN.search(line)
+    if not m:
+        return None
+    params: dict = {"duration_min": float(m.group("min"))}
+    mt = _RE_INCUBATE_TEMP.search(line)
+    if mt:
+        params["temp_c"] = float(mt.group("temp"))
     return params
 
 
@@ -257,6 +294,14 @@ def assay_spec_from_text(text: str) -> AssaySpec:
             return "reservoir"
         return "plate"
 
+    def _assay_plate() -> str:
+        """The plate that incubate/read operate on (not a tiprack/reservoir)."""
+        for lid, lw in labware_seen.items():
+            if lw.get("kind") == "plate":
+                return lid
+        _ensure_labware("plate", "plate")
+        return "plate"
+
     # First pass: find the assay name (first non-empty, non-directive line)
     for line in lines:
         stripped = line.strip()
@@ -270,6 +315,8 @@ def assay_spec_from_text(text: str) -> AssaySpec:
         if _RE_THERMOCYCLE.search(stripped) or _RE_THERMOCYCLE_ALT.search(stripped):
             continue
         if _RE_CLEANUP.search(stripped):
+            continue
+        if _RE_INCUBATE.search(stripped) or _RE_READ.search(stripped):
             continue
         # Use this line as the name
         name = stripped
@@ -322,6 +369,34 @@ def assay_spec_from_text(text: str) -> AssaySpec:
                     "id": _step_id("cleanup"),
                     "action": "microfluidic_cleanup",
                     "params": {"input": tc_labware, "output": tc_labware},
+                }
+            )
+            continue
+
+        # Incubate (timed hold; ELISA block + antibody binds)
+        inc_params = _parse_incubate(stripped)
+        if inc_params is not None:
+            plate = _assay_plate()
+            inc_params["input"] = plate
+            inc_params["output"] = plate
+            steps.append(
+                {"id": _step_id("incubate"), "action": "incubate", "params": inc_params}
+            )
+            continue
+
+        # Plate read (the assay result, e.g. A450 absorbance)
+        rd = _RE_READ.search(stripped)
+        if rd is not None:
+            plate = _assay_plate()
+            steps.append(
+                {
+                    "id": _step_id("read"),
+                    "action": "plate_read",
+                    "params": {
+                        "wavelength_nm": int(rd.group("nm")),
+                        "input": plate,
+                        "output": plate,
+                    },
                 }
             )
             continue

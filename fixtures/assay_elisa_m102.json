@@ -1,0 +1,91 @@
+{
+  "name": "M-102 Indirect ELISA (antibody characterization)",
+  "labware": [
+    { "id": "tips", "kind": "tiprack" },
+    { "id": "reagents", "kind": "reservoir" },
+    { "id": "plate", "kind": "plate" }
+  ],
+  "samples": ["S001", "S002", "S003", "S004", "S005", "S006", "S007", "S008"],
+  "steps": [
+    {
+      "id": "coat",
+      "action": "transfer",
+      "params": { "volume_ul": 50, "source": "reagents", "dest": "plate", "reagent": "coating_antigen" }
+    },
+    {
+      "id": "incubate_coat",
+      "action": "incubate",
+      "params": { "duration_min": 60, "temp_c": 4, "input": "plate", "output": "plate" }
+    },
+    {
+      "id": "wash_1",
+      "action": "transfer",
+      "params": { "volume_ul": 200, "source": "reagents", "dest": "plate", "reagent": "wash_buffer" }
+    },
+    {
+      "id": "block",
+      "action": "transfer",
+      "params": { "volume_ul": 200, "source": "reagents", "dest": "plate", "reagent": "block_pbst_bsa" }
+    },
+    {
+      "id": "incubate_block",
+      "action": "incubate",
+      "params": { "duration_min": 60, "temp_c": 37, "input": "plate", "output": "plate" }
+    },
+    {
+      "id": "wash_2",
+      "action": "transfer",
+      "params": { "volume_ul": 200, "source": "reagents", "dest": "plate", "reagent": "wash_buffer" }
+    },
+    {
+      "id": "primary_antibody",
+      "action": "transfer",
+      "params": { "volume_ul": 100, "source": "reagents", "dest": "plate", "reagent": "primary_antibody_dilutions" }
+    },
+    {
+      "id": "incubate_primary",
+      "action": "incubate",
+      "params": { "duration_min": 60, "temp_c": 37, "input": "plate", "output": "plate" }
+    },
+    {
+      "id": "wash_3",
+      "action": "transfer",
+      "params": { "volume_ul": 200, "source": "reagents", "dest": "plate", "reagent": "wash_buffer" }
+    },
+    {
+      "id": "secondary_gam_hrp",
+      "action": "transfer",
+      "params": { "volume_ul": 100, "source": "reagents", "dest": "plate", "reagent": "gam_hrp_secondary" }
+    },
+    {
+      "id": "incubate_secondary",
+      "action": "incubate",
+      "params": { "duration_min": 60, "temp_c": 37, "input": "plate", "output": "plate" }
+    },
+    {
+      "id": "wash_4",
+      "action": "transfer",
+      "params": { "volume_ul": 200, "source": "reagents", "dest": "plate", "reagent": "wash_buffer" }
+    },
+    {
+      "id": "substrate_tmb",
+      "action": "transfer",
+      "params": { "volume_ul": 100, "source": "reagents", "dest": "plate", "reagent": "tmb_substrate" }
+    },
+    {
+      "id": "develop",
+      "action": "incubate",
+      "params": { "duration_min": 15, "temp_c": 25, "input": "plate", "output": "plate" }
+    },
+    {
+      "id": "stop",
+      "action": "transfer",
+      "params": { "volume_ul": 50, "source": "reagents", "dest": "plate", "reagent": "stop_h2so4" }
+    },
+    {
+      "id": "read_a450",
+      "action": "plate_read",
+      "params": { "wavelength_nm": 450, "input": "plate", "output": "plate" }
+    }
+  ]
+}
