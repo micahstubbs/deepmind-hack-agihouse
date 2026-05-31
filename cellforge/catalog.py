@@ -306,44 +306,73 @@ def microfluidic_subcell() -> Instrument:
 # --- Incubators + readers (ELISA-grounding ancillary) ---------------------- #
 
 
+def _incubate_capability() -> Capability:
+    """The shared ``incubate`` capability for any shaker-incubator node.
+
+    A heated, optionally-shaken hold for a 96-well plate: 4–60 °C, up to 24 h.
+    """
+    return Capability(
+        "incubate",
+        {"max_temp_c": 60, "min_temp_c": 4, "max_duration_min": 1440},
+        schema=CapabilitySchema(
+            params={
+                "duration_min": ParamSpec(
+                    type="float",
+                    unit="min",
+                    min=0.0,
+                    max=1440.0,
+                    required=True,
+                ),
+                "temp_c": ParamSpec(
+                    type="float",
+                    unit="degC",
+                    min=4.0,
+                    max=60.0,
+                    required=False,
+                ),
+            }
+        ),
+    )
+
+
+def thermofisher_incubator() -> Instrument:
+    """Thermo Scientific Cytomat 2C450-Shaker — the default ``incubate`` node.
+
+    Chosen over the SOP-named Boekel Jitterbug (§8.1.3) on direction from the
+    assay domain expert (GitHub issue #2: "We need thermofisher incubator or
+    just use Automata workflow"): an automation-grade heated shaker-incubator
+    built to integrate into a robotic workcell, which is the cellforge story.
+    The M-102 binds run at 37 °C with shaking; the cold-overnight coat
+    alternative (4–8 °C, 16–24 h, §6.2.7) would need a *separate* cold-storage
+    instrument, so the demo takes the single-incubator warm path (1 h @ 37 °C
+    coat). See docs/reference/m102-incubation-times.md.
+    """
+    return Instrument(
+        id="incubator",
+        kind=InstrumentKind.INCUBATOR,
+        vendor="Thermo Fisher Scientific",
+        model="Cytomat 2C450-Shaker",
+        capabilities=[_incubate_capability()],
+        deck_slots=0,
+        unit_cost_usd=18_000.0,
+        metadata={"shaking": True, "max_rpm": 1000, "block": "96-well", "automation_ready": True},
+    )
+
+
 def boekel_jitterbug() -> Instrument:
-    """Boekel Jitterbug shaker-incubator — the ``incubate`` instrument.
+    """Boekel Jitterbug shaker-incubator — the SOP-named ``incubate`` instrument.
 
     Real equipment named in NCI SOP M-102 (Indirect ELISA, §8.1.3): the block
-    and antibody-binding steps are timed holds, optionally shaken.  Modelled as
-    a dedicated INCUBATOR node so the solver routes ``incubate`` ops here and
-    injects transport to/from the liquid handler — the same multi-instrument
-    story thermocycling tells, grounded in the actual SOP's hardware.
+    and antibody-binding steps are timed holds, optionally shaken.  Retained as
+    a catalog alternative; the demo cell defaults to :func:`thermofisher_incubator`
+    per domain-expert direction (see that function's docstring).
     """
     return Instrument(
         id="incubator",
         kind=InstrumentKind.INCUBATOR,
         vendor="Boekel",
         model="Jitterbug",
-        capabilities=[
-            Capability(
-                "incubate",
-                {"max_temp_c": 60, "min_temp_c": 4, "max_duration_min": 1440},
-                schema=CapabilitySchema(
-                    params={
-                        "duration_min": ParamSpec(
-                            type="float",
-                            unit="min",
-                            min=0.0,
-                            max=1440.0,
-                            required=True,
-                        ),
-                        "temp_c": ParamSpec(
-                            type="float",
-                            unit="degC",
-                            min=4.0,
-                            max=60.0,
-                            required=False,
-                        ),
-                    }
-                ),
-            ),
-        ],
+        capabilities=[_incubate_capability()],
         deck_slots=0,
         unit_cost_usd=3_500.0,
         metadata={"shaking": True, "block": "96-well"},
@@ -554,7 +583,7 @@ def default_cell_instruments() -> list[Instrument]:
         opentrons_ot2(),
         biorad_cfx(),
         microfluidic_subcell(),
-        boekel_jitterbug(),
+        thermofisher_incubator(),
         biorad_imark(),
         transport_arm(),
     ]
@@ -568,6 +597,7 @@ CATALOG = {
     "biorad_cfx": biorad_cfx,
     "microfluidic_subcell": microfluidic_subcell,
     "microfluidic_flow_rig": microfluidic_flow_rig,
+    "thermofisher_incubator": thermofisher_incubator,
     "boekel_jitterbug": boekel_jitterbug,
     "biorad_imark": biorad_imark,
     "transport_arm": transport_arm,

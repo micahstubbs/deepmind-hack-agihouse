@@ -15,7 +15,7 @@
     {
       "id": "incubate_coat",
       "action": "incubate",
-      "params": { "duration_min": 60, "temp_c": 4, "input": "plate", "output": "plate" }
+      "params": { "duration_min": 60, "temp_c": 37, "input": "plate", "output": "plate" }
     },
     {
       "id": "wash_1",
@@ -75,7 +75,7 @@
     {
       "id": "develop",
       "action": "incubate",
-      "params": { "duration_min": 15, "temp_c": 25, "input": "plate", "output": "plate" }
+      "params": { "duration_min": 5, "temp_c": 25, "input": "plate", "output": "plate" }
     },
     {
       "id": "stop",

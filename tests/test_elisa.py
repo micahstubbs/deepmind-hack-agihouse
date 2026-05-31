@@ -27,6 +27,7 @@ from cellforge.catalog import (
     biorad_imark,
     boekel_jitterbug,
     default_cell_instruments,
+    thermofisher_incubator,
 )
 from cellforge.compilers import compile_opentrons_protocol
 from cellforge.diagnostician import diagnose
@@ -106,11 +107,62 @@ def test_reader_instrument_supports_plate_read():
 
 
 def test_new_instruments_registered_and_in_default_cell():
+    assert "thermofisher_incubator" in CATALOG
     assert "boekel_jitterbug" in CATALOG
     assert "biorad_imark" in CATALOG
     kinds = {i.kind for i in default_cell_instruments()}
     assert InstrumentKind.INCUBATOR in kinds
     assert InstrumentKind.READER in kinds
+
+
+def test_default_cell_incubator_is_thermofisher():
+    # Domain-expert direction (GitHub issue #2): the demo cell incubates on a
+    # ThermoFisher device, not the SOP-named Boekel Jitterbug.
+    incubators = [
+        i for i in default_cell_instruments() if i.kind is InstrumentKind.INCUBATOR
+    ]
+    assert incubators, "the demo cell must have an incubator"
+    assert all("Thermo Fisher" in i.vendor for i in incubators)
+    assert thermofisher_incubator().kind is InstrumentKind.INCUBATOR
+
+
+# --- Incubation temp/time coherence (regression for the cold-coat bug) ----- #
+
+
+def test_incubation_steps_are_temperature_time_coherent(spec):
+    """No incubate step may pair a cold temperature with a short hold.
+
+    M-102 §6.2.7 forks the antigen coat between a *warm* path (1 h @ 37 °C,
+    shaking) and a *cold* path (16–24 h @ 4–8 °C, static) — two different
+    incubators. The original fixture mixed them (60 min @ 4 °C), which is
+    biologically incoherent: 4 °C needs an overnight hold. The demo takes the
+    single-incubator warm path, so every cold hold (if any) must be long.
+    """
+    process = build_process(spec)
+    COLD_MAX_C = 15.0          # below this is "fridge", not a 37 °C bind
+    MIN_COLD_HOLD_MIN = 600.0  # a cold hold is overnight, never minutes
+    for op in process.operations:
+        if op.action != "incubate":
+            continue
+        temp_c = op.params.get("temp_c")
+        duration_min = op.params.get("duration_min")
+        if temp_c is not None and temp_c <= COLD_MAX_C:
+            assert duration_min is not None and duration_min >= MIN_COLD_HOLD_MIN, (
+                f"incubate {op.id!r} is incoherent: {temp_c} °C for "
+                f"{duration_min} min (cold needs an overnight hold)"
+            )
+
+
+def test_elisa_binds_run_warm(spec):
+    # The coat/block/primary/secondary binds are the 37 °C warm path.
+    process = build_process(spec)
+    binds = [
+        op
+        for op in process.operations
+        if op.action == "incubate" and op.id != "develop"
+    ]
+    assert binds
+    assert all(op.params.get("temp_c") == 37 for op in binds)
 
 
 # --- Solver assignment ----------------------------------------------------- #
