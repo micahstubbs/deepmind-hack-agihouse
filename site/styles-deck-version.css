@@ -141,8 +141,7 @@ mark {
   aspect-ratio: 540 / 219;
   flex: none;
   display: block;
-  padding: 3px 5px;
-  background: var(--ink);
+  filter: brightness(0) saturate(100%);
 }
 
 .nav-links {
@@ -390,13 +389,12 @@ ul.points .tag { flex: none; }
 }
 .hero-logo-title {
   width: min(86vw, 820px);
-  padding: clamp(16px, 2.5vw, 28px);
-  background: var(--ink);
 }
 .hero-logo {
   display: block;
   width: 100%;
   height: auto;
+  filter: brightness(0) saturate(100%);
 }
 .hero-lede {
   margin: clamp(28px, 4vh, 48px) 0 0;
@@ -844,6 +842,7 @@ ul.points .tag { flex: none; }
 }
 .site-footer .brand-mark { border-color: #d7dacb; }
 .site-footer .brand-mark::before { background: var(--lime); }
+.site-footer .brand-emblem { filter: none; }
 .site-footer span:nth-child(2) { font-weight: 700; color: #fff; }
 .footer-tail { margin-left: auto; color: var(--dark-mute); text-align: right; }
 
