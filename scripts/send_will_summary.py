@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 DRAFT = REPO / "docs" / "outreach" / "will-stark-project-summary.md"
 KEY_FILE = Path.home() / "keys" / "resend" / "RESEND_API_KEY_FULL.md"
 
-TO = "willstark.lab@gmail.com"
+TO = sys.argv[1] if len(sys.argv) > 1 else "willstark.lab@gmail.com"
 FROM = "Micah Stubbs <hello@labspine.ai>"
 REPLY_TO = "hi@micah.fyi"
 SUBJECT = "cellforge / LabSpine — project summary + presentation content"
