@@ -133,3 +133,21 @@ def test_cli_from_text_unparseable_errors(tmp_path, capsys):
     rc = main(["--from-text", "blah blah nothing here", "--out", str(tmp_path)])
     assert rc == 2
     assert "could not parse any steps" in capsys.readouterr().err
+
+
+def test_cli_operator_dry_run(tmp_path, capsys):
+    rc = main(["--operator-dry-run", "--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Tier-3 operator dry-run" in out
+    assert "status: complete" in out
+    # humanoid 5th grounding layer: safety interlock + perception verification
+    assert "human in workspace: BLOCKED" in out
+    assert "verification failed" in out
+
+
+def test_cli_operator_dry_run_off_by_default(tmp_path, capsys):
+    rc = main(["--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Tier-3 operator dry-run" not in out

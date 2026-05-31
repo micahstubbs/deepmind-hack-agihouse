@@ -18,6 +18,8 @@ from cellforge.catalog import default_cell_instruments
 from cellforge.compilers import compile_hamilton_protocol
 from cellforge.diagnostician import diagnose
 from cellforge.nl_frontend import assay_spec_from_text
+from cellforge.operator import MockInstrumentBackend, Operator
+from cellforge.perception import safety_check, verify_action
 from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
 from cellforge.solver import schedule
@@ -68,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="run the real opentrons_simulate backend if installed")
     parser.add_argument("--hamilton", action="store_true",
                         help="also compile to a Hamilton STAR method (vendor #2 proof)")
+    parser.add_argument("--operator-dry-run", action="store_true",
+                        help="Tier-3 operator dry-run against a mock backend (safety fences "
+                             "+ humanoid perception/safety grounding layer)")
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -168,6 +173,10 @@ def _run(args) -> int:
         print(hamilton_src)
         (args.out / "method_hamilton.txt").write_text(hamilton_src)
 
+    # Tier-3 operator dry-run (fenced execution) + humanoid perception/safety.
+    if args.operator_dry_run:
+        _operator_dry_run(model)
+
     # 6. Run + Diagnostician.
     print(_hr("Run -> robots -> LIMS -> bioinformatics"))
     if break_spec:
@@ -203,6 +212,40 @@ def _run(args) -> int:
     report_path.write_text(_render_report(spec, result, report))
     print(f"\nWrote: {protocol_path}  and  {report_path}")
     return 0
+
+
+def _operator_dry_run(model) -> None:
+    """Exercise the Tier-3 operator's safety fences + the humanoid grounding layer."""
+    print(_hr("Tier-3 operator dry-run (fenced execution)"))
+    # No confirm callback -> hazardous ops (e.g. reagent transfers) are blocked,
+    # demonstrating the interlock. An operator would supply confirmation to proceed.
+    record = Operator(MockInstrumentBackend()).run(model)
+    status = getattr(record.status, "value", record.status)
+    print(f"status: {status}")
+    print(f"executed (passed safety fences): {[e['op_id'] for e in record.executed]}")
+    if record.blocked:
+        print("blocked by safety interlock (need operator confirmation):")
+        for b in record.blocked:
+            print(f"  {b['op_id']}: {b['reason']}")
+
+    # 5th grounding layer: humanoid long-tail step needs perception + physical safety.
+    print("\nHumanoid long-tail step — load plate into a human-only qPCR:")
+    blocked = safety_check("load_qpcr", "move", human_in_workspace=True)
+    msg = blocked[0].message if blocked else ""
+    print(f"  human in workspace: {'BLOCKED' if any(d.is_error for d in blocked) else 'clear'}  ({msg})")
+    clear = safety_check("load_qpcr", "move", human_in_workspace=False, sim_passed=True)
+    print(f"  workspace clear + sim passed: "
+          f"{'BLOCKED' if any(d.is_error for d in clear) else 'clear to proceed'}")
+    good = verify_action(
+        {"action": "pickup", "labware_id": "pcr_plate"},
+        {"action": "pickup", "labware_id": "pcr_plate"},
+    )
+    bad = verify_action(
+        {"action": "pickup", "labware_id": "pcr_plate"},
+        {"action": "pickup", "labware_id": "plate_C3"},
+    )
+    print(f"  perception verify (correct pickup): {'OK' if good is None else good.message}")
+    print(f"  perception verify (wrong pickup):   {bad.message if bad else 'OK'}")
 
 
 def _render_report(spec, result, report) -> str:
