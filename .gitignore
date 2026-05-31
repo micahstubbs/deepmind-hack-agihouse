@@ -15,3 +15,7 @@ vendor/
 
 # Science Skills raw provenance (regenerable via scripts/record_assay_context.py)
 fixtures/science-skills/*/raw/
+
+# Local Claude/Codex session files
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
