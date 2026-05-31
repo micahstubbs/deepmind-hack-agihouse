@@ -62,8 +62,8 @@ scripts/smoke-demo.sh https://labspine.ai
 ## DNS
 
 - Registrar/DNS host: Spaceship
-- `@` A record: set to the reserved GCP static IP.
-- `www` A record: set to the reserved GCP static IP.
+- `@` A record: `34.53.53.137`.
+- `www` A record: `34.53.53.137`.
 - Launch TTL: `300`.
 
 Check propagation:
