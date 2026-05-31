@@ -1,0 +1,6 @@
+PCR amplification prep
+For samples S001-S004
+Add 18 ul mastermix to the pcr plate from the reagents reservoir
+Dispense 2 ul template into the pcr plate from the samples plate
+Thermocycle 30 cycles at 95/55/72
+Clean up on the microfluidic

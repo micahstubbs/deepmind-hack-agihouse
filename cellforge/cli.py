@@ -17,6 +17,7 @@ from cellforge.assay import AssaySpec
 from cellforge.catalog import default_cell_instruments
 from cellforge.compilers import compile_hamilton_protocol
 from cellforge.diagnostician import diagnose
+from cellforge.nl_frontend import assay_spec_from_text
 from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
 from cellforge.solver import schedule
@@ -56,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cellforge", description=__doc__)
     parser.add_argument("--assay", type=Path, default=_DEFAULT_ASSAY,
                         help="path to an assay spec JSON file")
+    parser.add_argument("--from-text", default=None, metavar="DESC",
+                        help="describe the assay in plain language instead of --assay "
+                             "(inline text, or a path to a .txt file)")
     parser.add_argument("--inject-break", default="silent_drop:S003",
                         help="break to inject: kind:sample[:wrong_id], or 'none'")
     parser.add_argument("--out", type=Path, default=Path("out"),
@@ -73,12 +77,25 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run(args) -> int:
-    if not args.assay.exists():
-        raise CliError(f"assay file not found: {args.assay}")
-    try:
-        spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
-    except json.JSONDecodeError as exc:
-        raise CliError(f"assay file is not valid JSON: {args.assay} ({exc})")
+    if args.from_text is not None:
+        text = args.from_text
+        candidate = Path(text)
+        if candidate.exists() and candidate.is_file():
+            text = candidate.read_text()
+        spec = assay_spec_from_text(text)
+        if not spec.steps:
+            raise CliError(
+                "could not parse any steps from the --from-text description; "
+                "try phrasings like 'add 18 ul mastermix to the pcr plate' or "
+                "'thermocycle 30 cycles'"
+            )
+    else:
+        if not args.assay.exists():
+            raise CliError(f"assay file not found: {args.assay}")
+        try:
+            spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
+        except json.JSONDecodeError as exc:
+            raise CliError(f"assay file is not valid JSON: {args.assay} ({exc})")
 
     break_spec = _parse_break(args.inject_break)
     if break_spec and spec.samples and break_spec.sample_id not in spec.samples:

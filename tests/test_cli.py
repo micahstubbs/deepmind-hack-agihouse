@@ -103,3 +103,33 @@ def test_cli_shows_handoff_reconciliation_and_run_level_finding(tmp_path, capsys
     assert "landed_in_LIMS=3" in out
     assert "HANDOFF_COUNT_MISMATCH" in out
     assert "(run-level)" in out
+
+
+def test_cli_from_text_inline(tmp_path, capsys):
+    desc = (
+        "PCR run\n"
+        "For samples S001-S003\n"
+        "Add 18 ul mastermix to the pcr plate from the reagents reservoir\n"
+        "Thermocycle 25 cycles\n"
+    )
+    rc = main(["--from-text", desc, "--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "designing a cell for: PCR run" in out
+    assert "feasible=True" in out
+
+
+def test_cli_from_text_file(tmp_path, capsys):
+    rc = main([
+        "--from-text", "fixtures/assay_pcr_prep.txt",
+        "--inject-break", "none", "--out", str(tmp_path),
+    ])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "feasible=True" in out
+
+
+def test_cli_from_text_unparseable_errors(tmp_path, capsys):
+    rc = main(["--from-text", "blah blah nothing here", "--out", str(tmp_path)])
+    assert rc == 2
+    assert "could not parse any steps" in capsys.readouterr().err
