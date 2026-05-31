@@ -182,6 +182,19 @@
     letter-spacing:0.04em;
     color:var(--mute);
   }
+  .deck-logo{
+    display:block;
+    width:min(980px, 76%);
+    height:auto;
+    padding:28px 34px;
+    background:var(--ink);
+  }
+  .deck-emblem{
+    width:58px;
+    height:auto;
+    padding:8px 10px;
+    background:var(--ink);
+  }
 
   /* mono pipeline chips */
   .chip{
@@ -256,9 +269,9 @@
     <div class="slide">
       <div class="mesh"></div>
       <div class="hero">
-        <div class="kicker"><span class="num" style="background:transparent; color:var(--accent); padding:0; font-weight:700;">labspine</span><span>// hackathon demo</span><span class="rule"></span><span>autonomous research, from agents to robots</span></div>
+        <div class="kicker"><img class="deck-emblem" src="assets/labspine-emblem.svg" alt="" aria-hidden="true"><span>// hackathon demo</span><span class="rule"></span><span>autonomous research, from agents to robots</span></div>
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:-20px;">
-          <h1 style="font-size:var(--type-display); font-weight:700; letter-spacing:-0.04em; line-height:0.9; margin:0; color:var(--ink);">labspine</h1>
+          <h1 style="margin:0;"><img class="deck-logo" src="assets/labspine-logo.svg" alt="labspine"></h1>
           <p class="lead" style="margin:48px 0 0; max-width:30ch; color:var(--ink);">Many agents design one lab. The spine keeps their improvements from colliding.</p>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:flex-end;">
@@ -290,7 +303,7 @@
             </div>
           </div>
         </div>
-        <div class="pagenum">02 / 09</div>
+        <div class="pagenum">02 / 10</div>
       </div>
     </div>
   </section>
@@ -328,7 +341,7 @@
             </div>
           </div>
         </div>
-        <div class="pagenum">03 / 09</div>
+        <div class="pagenum">03 / 10</div>
       </div>
     </div>
   </section>
@@ -357,7 +370,7 @@
             <p class="body" style="margin:0; flex:1; border-left:1.5px solid var(--line); padding-left:44px;">One canonical cell model that every agent reads and writes — the <strong>spine</strong> — is what makes composition possible.</p>
           </div>
         </div>
-        <div class="pagenum">04 / 09</div>
+        <div class="pagenum">04 / 10</div>
       </div>
     </div>
   </section>
@@ -381,7 +394,7 @@
             <div class="pl-txt">[ FACULTY VIZ — SPLIT-SCREEN ]<br><br>baseline (strand) ▕ composed (stack)<br>let it run ~15s before talking over it</div>
           </div>
         </div>
-        <div class="pagenum">05 / 09</div>
+        <div class="pagenum">05 / 10</div>
       </div>
     </div>
   </section>
@@ -406,7 +419,7 @@
             <div class="pl-txt">[ DIAGNOSTICIAN PANEL ]<br><br>identity trace · robots → LIMS → bio<br>highlight the localized op<br><br><span style="color:var(--lime);">"S003 dropped at step 14"</span></div>
           </div>
         </div>
-        <div class="pagenum">06 / 09</div>
+        <div class="pagenum">06 / 10</div>
       </div>
     </div>
   </section>
@@ -443,7 +456,7 @@
             <div class="mono-label" style="margin-top:6px; color:rgba(255,255,255,.7);">catalog · solver · opentrons_simulate</div>
           </div>
         </div>
-        <div class="pagenum">07 / 09</div>
+        <div class="pagenum">07 / 10</div>
       </div>
     </div>
   </section>
@@ -474,7 +487,7 @@
             <p class="body" style="margin:0;">Real, hardware-free Python: catalog + solver + <span class="mono-label">opentrons_simulate</span> — the un-gameable verifier. Anti-gaming is free.</p>
           </div>
         </div>
-        <div class="pagenum">08 / 09</div>
+        <div class="pagenum">08 / 10</div>
       </div>
     </div>
   </section>
@@ -493,7 +506,19 @@
           <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Every claim is <strong>measured, not asserted.</strong></p></div>
           <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Worst case is still a real first result.</p></div>
         </div>
-        <div class="pagenum">09 / 09</div>
+        <div class="pagenum">09 / 10</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · EMBLEM CLOSE -->
+  <section data-label="labspine emblem">
+    <div class="slide">
+      <div class="mesh"></div>
+      <div class="card card--dark" style="align-items:center; justify-content:center; text-align:center;">
+        <img src="assets/labspine-emblem.svg" alt="labspine emblem" style="width:520px; max-width:64%; height:auto;">
+        <p class="lead" style="margin:58px 0 0; max-width:24ch; color:#F3F1EC;">Many agents design one lab. The spine composes their wins.</p>
+        <div class="pagenum">10 / 10</div>
       </div>
     </div>
   </section>

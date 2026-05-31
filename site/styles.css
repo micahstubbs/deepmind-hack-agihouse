@@ -135,6 +135,15 @@ mark {
   background: var(--accent);
   transform: translate(-50%, -50%);
 }
+.brand-emblem {
+  width: 30px;
+  height: auto;
+  aspect-ratio: 540 / 219;
+  flex: none;
+  display: block;
+  padding: 3px 5px;
+  background: var(--ink);
+}
 
 .nav-links {
   display: flex;
@@ -379,6 +388,16 @@ ul.points .tag { flex: none; }
   line-height: 0.86;
   color: var(--ink);
 }
+.hero-logo-title {
+  width: min(86vw, 820px);
+  padding: clamp(16px, 2.5vw, 28px);
+  background: var(--ink);
+}
+.hero-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .hero-lede {
   margin: clamp(28px, 4vh, 48px) 0 0;
   max-width: 18ch;
@@ -423,6 +442,43 @@ ul.points .tag { flex: none; }
   color: var(--ink);
 }
 .button.secondary:hover { background: rgba(255, 255, 255, 0.55); }
+
+/* ============================================================
+   BRAND SIGNAL
+   ============================================================ */
+.brand-signal {
+  padding: 0 0 clamp(52px, 7vw, 92px);
+}
+.brand-signal-inner {
+  display: grid;
+  grid-template-columns: minmax(180px, 340px) minmax(0, 1fr);
+  gap: clamp(26px, 5vw, 72px);
+  align-items: center;
+}
+.emblem-panel {
+  display: grid;
+  place-items: center;
+  min-height: clamp(150px, 24vw, 240px);
+  padding: clamp(24px, 4vw, 44px);
+  background: var(--ink);
+}
+.emblem-panel img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+}
+.brand-signal-copy {
+  max-width: 760px;
+  border-top: 1.5px solid rgba(36, 48, 22, 0.3);
+  border-bottom: 1.5px solid rgba(36, 48, 22, 0.3);
+  padding: clamp(22px, 3vw, 34px) 0;
+}
+.brand-signal-line {
+  margin: 10px 0 0;
+  font-size: clamp(1.55rem, 3.5vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+}
 
 /* ============================================================
    PROBLEM
@@ -927,6 +983,8 @@ ul.points .tag { flex: none; }
   .sample-thread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
   .mono-note--right { text-align: left; }
+  .brand-signal-inner { grid-template-columns: 1fr; }
+  .emblem-panel { min-height: 160px; }
 }
 
 @media (max-width: 560px) {
