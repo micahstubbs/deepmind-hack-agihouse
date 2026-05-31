@@ -39,6 +39,19 @@ python3 -m venv .venv
 .venv/bin/cellforge --opentrons-sim
 ```
 
+### Next-phase features in the CLI
+
+```bash
+cellforge --from-text fixtures/assay_pcr_prep.txt   # NL assay description -> AssaySpec
+cellforge --hamilton                                # also compile to a Hamilton STAR method (vendor #2)
+cellforge --operator-dry-run                        # Tier-3 fenced execution + humanoid perception/safety
+cellforge --graduate                                # trust tier promote advisory->config->operator across runs
+```
+
+Every run also prints a deadlock-free **schedule** (makespan + per-instrument
+utilization) and the hand-off **reconciliation** (produced / landed-in-LIMS /
+reached-bioinformatics) in the Diagnostician section.
+
 Outputs a compiled `out/protocol.py` (genuine Opentrons API v2 code) and
 `out/report.md`.
 
