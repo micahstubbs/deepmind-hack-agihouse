@@ -9,3 +9,9 @@ __pycache__/
 build/
 dist/
 out/
+
+# Vendored external libraries (Science Skills GA)
+vendor/
+
+# Science Skills raw provenance (regenerable via scripts/record_assay_context.py)
+fixtures/science-skills/*/raw/

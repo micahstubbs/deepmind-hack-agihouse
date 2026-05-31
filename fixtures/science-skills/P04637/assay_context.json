@@ -1,0 +1,152 @@
+{
+  "accession": "P04637",
+  "antigen": {
+    "name": "Cellular tumor antigen p53",
+    "gene": "TP53",
+    "organism": "Homo sapiens",
+    "length": 393,
+    "mol_weight": 43653,
+    "ptm_sites": 30,
+    "binding_sites": 4,
+    "function": "Multifunctional transcription factor that induces cell cycle arrest, DNA repair or apoptosis upon binding to its target DNA sequence (PubMed:11025664, PubMed:12524540, PubMed:12810724, PubMed:15186775, PubMed:15340061, PubMed:17317671, PubMed:17349958, PubMed:19556538, PubMed:20673990, PubMed:20959462, PubMed:22726440, PubMed:24051492, PubMed:24652652, PubMed:35618207, PubMed:36634798, PubMed:38653238, PubMed:9840937). Acts as a tumor suppressor in many tumor types; induces growth arrest or apoptosis depending on the physiological circumstances and cell type (PubMed:11025664, PubMed:12524540, PubMed:12810724, PubMed:15186775, PubMed:15340061, PubMed:17189187, PubMed:17317671, PubMed:17349958, PubMed:19556538, PubMed:20673990, PubMed:20959462, PubMed:22726440, PubMed:24051492, PubMed:24652652, PubMed:38653238, PubMed:9840937). Negatively regulates cell division by controlling expression of a set of genes required for this process (PubMed:11025664, PubMed:12524540, PubMed:12810724, PubMed:15186775, PubMed:15340061, PubMed:17317671, PubMed:17349958, PubMed:19556538, PubMed:20673990, PubMed:20959462, PubMed:22726440, PubMed:24051492, PubMed:24652652, PubMed:9840937). One of the activated genes is an inhibitor of cyclin-dependent kinases. Apoptosis induction seems to be mediated either by stimulation of BAX and FAS antigen expression, or by repression of Bcl-2 expression (PubMed:12524540, PubMed:17189187). Its pro-apoptotic activity is activated via its interaction with PPP1R13B/ASPP1 or TP53BP2/ASPP2 (PubMed:12524540). However, this activity is inhibited when the interaction with PPP1R13B/ASPP1 or TP53BP2/ASPP2 is displaced by PPP1R13L/iASPP (PubMed:12524540). In cooperation with mitochondrial PPIF is involved in activating oxidative stress-induced necrosis; the function is largely independent of transcription. Induces the transcription of long intergenic non-coding RNA p21 (lincRNA-p21) and lincRNA-Mkln1. LincRNA-p21 participates in TP53-dependent transcriptional repression leading to apoptosis and seems to have an effect on cell-cycle regulation. Implicated in Notch signaling cross-over. Prevents CDK7 kinase activity when associated to CAK complex in response to DNA damage, thus stopping cell cycle progression. Isoform 2 enhances the transactivation activity of isoform 1 from some but not all TP53-inducible promoters. Isoform 4 suppresses transactivation activity and impairs growth suppression mediated by isoform 1. Isoform 7 inhibits isoform 1-mediated apoptosis. Regulates the circadian clock by repressing CLOCK-BMAL1-mediated transcriptional activation of PER2 (PubMed:24051492)"
+  },
+  "domains": [
+    {
+      "accession": "IPR002117",
+      "name": "p53 tumour suppressor family",
+      "type": "family"
+    },
+    {
+      "accession": "IPR008967",
+      "name": "p53-like transcription factor, DNA-binding domain superfamily",
+      "type": "homologous_superfamily"
+    },
+    {
+      "accession": "IPR010991",
+      "name": "p53, tetramerisation domain",
+      "type": "domain"
+    },
+    {
+      "accession": "IPR011615",
+      "name": "p53, DNA-binding domain",
+      "type": "domain"
+    },
+    {
+      "accession": "IPR012346",
+      "name": "p53/RUNT-type transcription factor, DNA-binding domain superfamily",
+      "type": "homologous_superfamily"
+    },
+    {
+      "accession": "IPR013872",
+      "name": "p53, transactivation domain",
+      "type": "domain"
+    },
+    {
+      "accession": "IPR036674",
+      "name": "p53-like tetramerisation domain superfamily",
+      "type": "homologous_superfamily"
+    },
+    {
+      "accession": "IPR040926",
+      "name": "Cellular tumor antigen p53, transactivation domain 2",
+      "type": "domain"
+    },
+    {
+      "accession": "IPR057064",
+      "name": "p53, central conserved site",
+      "type": "conserved_site"
+    }
+  ],
+  "structure": {
+    "mean_plddt": 75.06,
+    "version": 6,
+    "model_created": "2025-08-01T00:00:00Z",
+    "pdb_count": 316,
+    "pdb_top_ids": [
+      "1A1U",
+      "1AIE",
+      "1C26",
+      "1DT7",
+      "1GZH",
+      "1H26",
+      "1HS5",
+      "1JSP",
+      "1KZY",
+      "1MA3"
+    ]
+  },
+  "literature": {
+    "hit_count": 329,
+    "query": "p53 TP53 monoclonal antibody indirect ELISA",
+    "top": [
+      {
+        "pmid": "41736124",
+        "doi": "10.1186/s13062-026-00743-1",
+        "title": "Obesity-associated lysosomal nitrosative stress promotes retinopathy",
+        "year": "2026",
+        "source": "MED"
+      },
+      {
+        "pmid": "41492119",
+        "doi": "10.1002/ctm2.70578",
+        "title": "HBx hijacks the miR-19a-3p/BAMBI/TGF-\u03b21 axis to impair the anti-tumour activity of CD4&lt;sup&gt;+&lt;/sup&gt; T cells in diffuse large B-cell lymphoma",
+        "year": "2026",
+        "source": "MED"
+      },
+      {
+        "pmid": "40370819",
+        "doi": "10.3389/fvets.2025.1571857",
+        "title": "A novel NKG2A alpaca nanobody targeting immune checkpoint blockade for the treatment of malignant melanoma",
+        "year": "2025",
+        "source": "MED"
+      },
+      {
+        "pmid": "41291184",
+        "doi": "10.1038/s42003-025-09071-y",
+        "title": "LCRMP-1 induces tumor angiogenesis by transcriptionally upregulating SERPINE1 in lung adenocarcinoma",
+        "year": "2025",
+        "source": "MED"
+      },
+      {
+        "pmid": "41898480",
+        "doi": "10.3390/ijms27062617",
+        "title": "Genotype-Encoded UV Sensitivity in iPSC-Derived Human Melanocytes Reveals MX2 as a Physiological Amplifier of p53/p38-Mediated DNA Damage Signaling",
+        "year": "2026",
+        "source": "MED"
+      },
+      {
+        "pmid": "41184633",
+        "doi": "10.1038/s41375-025-02787-0",
+        "title": "Noninvasive genotyping and early disease dynamics demonstrate the efficacy of ibrutinib in combination with immunochemotherapy in patients with mantle cell lymphoma treated in the TRIANGLE trial",
+        "year": "2026",
+        "source": "MED"
+      },
+      {
+        "pmid": "41226350",
+        "doi": "10.3390/ijms262110310",
+        "title": "Chronic Glomerular Thrombotic Microangiopathy in a 72-Year-Old Patient with B-Cell Chronic Lymphocytic Leukemia and IgG Lambda Paraprotein",
+        "year": "2025",
+        "source": "MED"
+      },
+      {
+        "pmid": "40961077",
+        "doi": "10.1371/journal.pone.0299962",
+        "title": "Blockade of interleukin-6 (IL-6) signaling in dedifferentiated liposarcoma (DDLPS) decreases mouse double minute 2 (MDM2) oncogenicity via alternative splicing",
+        "year": "2025",
+        "source": "MED"
+      }
+    ]
+  },
+  "derived": {
+    "expected_western_band_kda": 43.7
+  },
+  "skills_used": [
+    "uniprot_database",
+    "interpro_database",
+    "alphafold_database_fetch_and_analyze",
+    "pdb_database",
+    "literature_search_europepmc"
+  ],
+  "provenance": "google-deepmind/science-skills (GA library, vendored)",
+  "recorded_at": "2026-05-31T01:06:39+00:00"
+}

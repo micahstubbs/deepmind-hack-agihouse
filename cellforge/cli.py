@@ -29,6 +29,7 @@ from cellforge.operator import MockInstrumentBackend, Operator
 from cellforge.perception import safety_check, verify_action
 from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
+from cellforge.science_skills import get_assay_context
 from cellforge.solver import schedule
 from cellforge.validate import validate
 
@@ -86,6 +87,10 @@ def main(argv: list[str] | None = None) -> int:
                              "promote advisory->config->operator (then a disagreement demotes)")
     parser.add_argument("--deepmind-smoke", action="store_true",
                         help="verify the .env-backed DeepMind/Gemini API integration and exit")
+    parser.add_argument("--enrich", default=None, metavar="UNIPROT_ACC",
+                        help="ground the assay's antigen biology via the Science Skills GA "
+                             "library (e.g. P04637 for p53): UniProt/InterPro/AlphaFold/PDB/"
+                             "Europe PMC, read from committed fixtures, degrades to none")
     args = parser.parse_args(argv)
     try:
         if args.deepmind_smoke:
@@ -116,6 +121,19 @@ def _run(args) -> int:
             spec = AssaySpec.from_dict(json.loads(args.assay.read_text()))
         except json.JSONDecodeError as exc:
             raise CliError(f"assay file is not valid JSON: {args.assay} ({exc})")
+
+    # Optional Science-Skills enrichment: ground the antigen biology. Purely
+    # additive — attaches context to the spec but never alters the design path.
+    if args.enrich:
+        ctx = get_assay_context(args.enrich)
+        if ctx is None:
+            print(f"note: no Science-Skills fixture for {args.enrich}; continuing "
+                  f"without enrichment (run scripts/record_assay_context.py "
+                  f"{args.enrich} to create one)", file=sys.stderr)
+        else:
+            spec.context = ctx
+            print(f"note: enriched assay with Science Skills GA library "
+                  f"({', '.join(ctx.skills_used)}) for {args.enrich}", file=sys.stderr)
 
     break_spec = _parse_break(args.inject_break)
     if break_spec and spec.samples and break_spec.sample_id not in spec.samples:
@@ -311,6 +329,12 @@ def _operator_dry_run(model) -> None:
 
 def _render_report(spec, result, report) -> str:
     lines = [f"# cellforge run report — {spec.name}", ""]
+    ctx = getattr(spec, "context", None)
+    if ctx is not None:
+        lines.append("## Assay biology (Science Skills enrichment)")
+        lines.append("")
+        lines += ctx.summary_lines()
+        lines.append("")
     lines.append(f"- Feasible: {result.feasible}")
     lines.append(f"- Design iterations: {result.iterations}")
     if result.repairs:

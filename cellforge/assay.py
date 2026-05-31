@@ -36,6 +36,10 @@ class AssaySpec:
     labware: list[dict] = field(default_factory=list)
     samples: list[str] = field(default_factory=list)
     steps: list[dict] = field(default_factory=list)
+    # Optional Science-Skills biology enrichment (an ``AssayContext``). Purely
+    # additive: the compile chain (``build_process`` -> solver -> compiler)
+    # ignores it, so a present-or-absent context can NEVER change a design.
+    context: object | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "AssaySpec":

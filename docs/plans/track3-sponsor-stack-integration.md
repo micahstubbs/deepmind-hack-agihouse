@@ -5,9 +5,18 @@
 > **Managed Agents API**. *Which of these are we actually using, and how could we use them more so the
 > build genuinely exercises the sponsor stack — without breaking our honest thesis?*
 
+> **STATUS UPDATE — Tier 0 is implemented.** The real `google-deepmind/science-skills` GA library is
+> vendored and driven by `scripts/record_assay_context.py`; the **relevant subset** (UniProt,
+> InterPro, AlphaFold DB, RCSB PDB, Europe PMC) is recorded against the worked-example antigen **p53 /
+> TP53 (UniProt P04637)** into a committed fixture, and `cellforge.science_skills.get_assay_context()`
+> surfaces it via `cellforge --enrich P04637`. A test enforces the honesty invariant: attaching the
+> context **cannot change the compiled Process**. **Science Skills is now ● used**, and 5 named
+> databases are exercised live (at record time) with offline replay. The verifier is still only
+> `opentrons_simulate`. Everything below is the original analysis that motivated this.
+
 **TL;DR.** Quorum/LabSpine is load-bearing on **one** leg of the Track 3 stool — the **Managed
-Agents / Interactions API** (the 30-agent design swarm) — and on **Gemini 3.5 Flash**. It uses
-**zero** of the marquee science assets: **Science Skills (the library), Antigravity (the IDE), and
+Agents / Interactions API** (the 30-agent design swarm) — and on **Gemini 3.5 Flash**. It *originally*
+used **zero** of the marquee science assets: **Science Skills (the library), Antigravity (the IDE), and
 all six named databases (UniProt, AlphaFold DB, AlphaGenome, InterPro, ClinVar, OpenAlex) are
 currently "optional garnish," wired into no code.** That is a deliberate, *defensible* choice — our
 verifier is `opentrons_simulate`, not a database — but it leaves the track's signature surface
