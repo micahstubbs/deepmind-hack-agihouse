@@ -23,3 +23,27 @@
 **Solution**: Used the port registry to allocate TCP port `20000` for a local mock Operaton REST service, started the mock at `http://127.0.0.1:20000/engine-rest`, and ran `operaton-mcp` over stdio with `OPERATON_BASE_URL` pointing at that mock. Verified MCP initialize, read-only `tools/list`, and a successful `processDefinition_count` call returning `{ "count": 0 }`.
 
 **Prevention**: For future MCP runs, explicitly state whether the allocated port is for the MCP listener, an HTTP bridge, or the backend service the MCP server targets. Register the actual listening service name in the port registry.
+
+## 2026-05-30T18:20 - Science Skills GA library: runnable scripts + the empty-User-Agent 403
+
+**Problem**: Wiring `google-deepmind/science-skills` into cellforge. Two non-obvious failures wasted the first run: (1) `uniprot_tools.py get <acc>` rejected `-o file` ("unrecognized arguments") — it writes the entry to **stdout**, not a file; (2) `fetch_structure.py <acc>` returned **HTTP 403 Forbidden** from `alphafold.ebi.ac.uk`.
+
+**Root Cause**: (1) The UniProt `get` subcommand has no output flag (unlike `search`/`stream`); only some subcommands take `--output`. (2) The GA scripts send an **empty `User-Agent`** unless `SCIENCE_SKILLS_USER_AGENT` is set, and EBI/AlphaFold reject empty UAs with a 403 (the error body even hints at the fix).
+
+**Lesson**: The GA "Science Skills" are not just markdown — each skill dir ships runnable `scripts/*.py` invoked with `uv run scripts/X.py` **from inside the skill dir** (so `uv` resolves that skill's `pyproject`). Per-script CLIs differ; do not assume a uniform `-o`. Always export `SCIENCE_SKILLS_USER_AGENT="<name>/<ver> (<contact>)"` before running any of them, or EBI-hosted endpoints (UniProt, InterPro, AlphaFold) 403.
+
+**Solution**: Set `SCIENCE_SKILLS_USER_AGENT` in the subprocess env; redirected UniProt `get` stdout to the raw file; kept `--output` for InterPro/PDB/Europe PMC. Smoke-tested ONE live call (UniProt P04637) before the 5-skill fan-out — which is exactly what surfaced both bugs cheaply. Distilled outputs to a committed `assay_context.json`; gitignored the 1.5 MB raw UniProt JSON (regenerable).
+
+**Prevention**: For any new science-skill, first `grep -nE "add_argument|add_parser" scripts/*.py` to learn its real CLI, and run a single-accession probe under the UA env var before recording fixtures.
+
+## 2026-05-30T18:25 - Prove an optional enrichment layer is inert with an invariant test
+
+**Problem**: Adding Science-Skills biology enrichment to cellforge risked corrupting the project's core honesty thesis ("`opentrons_simulate` is the only verifier; databases never influence the design").
+
+**Root Cause**: A comment saying "this layer is non-load-bearing" is not enforcement — future edits could quietly let the enrichment leak into the solver/objective/compile path.
+
+**Lesson**: When you bolt an optional/decorative layer onto a system whose value depends on an un-gameable core, encode the boundary as a **test of the invariant**, not a convention. Here: attaching an `AssayContext` to the `AssaySpec` must produce a **byte-identical compiled Process** (`_op_signature(plain) == _op_signature(enriched)`). This is the design-side analogue of the "property test over symptom test" rule.
+
+**Solution**: `tests/test_science_skills.py` builds the same spec with and without context and asserts identical op signatures, plus degrade-to-`None` tests for missing/malformed fixtures. The enrichment field on `AssaySpec` is typed `context: object | None` and ignored by `build_process`.
+
+**Prevention**: Any new optional layer (narration, telemetry, enrichment) over a verifier-grounded core ships with an invariant test proving the core path is unchanged when the layer is present vs. absent.
