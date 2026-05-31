@@ -1,0 +1,21 @@
+(labspine_site) {
+  encode zstd gzip
+
+  handle /api/* {
+    reverse_proxy api:8000
+  }
+
+  handle {
+    root * /srv/site
+    try_files {path} /index.html
+    file_server
+  }
+}
+
+labspine.ai, www.labspine.ai {
+  import labspine_site
+}
+
+http://localhost {
+  import labspine_site
+}

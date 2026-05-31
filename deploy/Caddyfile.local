@@ -1,0 +1,13 @@
+:{$LABSPINE_LOCAL_PORT:8080} {
+  encode zstd gzip
+
+  handle /api/* {
+    reverse_proxy {$LABSPINE_API_UPSTREAM:127.0.0.1:8000}
+  }
+
+  handle {
+    root * site
+    try_files {path} /index.html
+    file_server
+  }
+}

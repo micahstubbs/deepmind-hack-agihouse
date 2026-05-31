@@ -1,0 +1,8 @@
+.git
+.beads
+.venv
+.pytest_cache
+out
+*.egg-info
+.env
+docs/session-summaries
