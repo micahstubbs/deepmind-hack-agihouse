@@ -490,6 +490,20 @@ h3 {
   line-height: 1.1;
 }
 
+.demo-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 16px 0 0;
+  padding: 0 10px;
+  color: var(--steel);
+  background: var(--teal-soft);
+  border: 1px solid rgba(26, 115, 116, 0.22);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
 .sample-thread {
   display: grid;
   grid-template-columns: repeat(4, minmax(130px, 1fr));

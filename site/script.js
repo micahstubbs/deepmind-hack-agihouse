@@ -69,51 +69,142 @@ const title = document.querySelector("#finding-title");
 const copy = document.querySelector("#finding-copy");
 const thread = document.querySelector("#sample-thread");
 const tbody = document.querySelector("#trace-body");
+const demoStatus = document.querySelector("#demo-status");
 const buttons = [...document.querySelectorAll(".scenario-button")];
+
+const liveTitles = {
+  silent_drop: "Localized to hand-off",
+  wrong_id: "Sample identity broke at hand-off",
+  lims_reject: "Localized to LIMS",
+  clean: "No break detected",
+};
 
 function statusPill(value) {
   const label = value ? "OK" : "FAIL";
   const className = value ? "ok" : "fail";
-  return `<span class="status ${className}">${label}</span>`;
+  const pill = document.createElement("span");
+  pill.className = `status ${className}`;
+  pill.textContent = label;
+  return pill;
 }
 
-function renderScenario(key) {
-  const scenario = scenarios[key];
+function setDemoStatus(message) {
+  if (demoStatus) {
+    demoStatus.textContent = message;
+  }
+}
+
+function renderScenarioView(scenario) {
   title.textContent = scenario.title;
   copy.textContent = scenario.copy;
 
-  thread.innerHTML = scenario.thread
-    .map(([label, ok, detail]) => {
-      const className = ok ? "ok" : "fail";
-      return `
-        <div class="thread-node ${className}">
-          <strong>${label}</strong>
-          <span>${detail}</span>
-        </div>
-      `;
-    })
-    .join("");
+  const threadNodes = scenario.thread.map(([label, ok, detail]) => {
+    const node = document.createElement("div");
+    node.className = `thread-node ${ok ? "ok" : "fail"}`;
 
-  tbody.innerHTML = scenario.rows
-    .map(([sample, cell, handoff, lims, bio, landedAs]) => {
-      return `
-        <tr>
-          <td><strong>${sample}</strong></td>
-          <td>${statusPill(cell)}</td>
-          <td>${statusPill(handoff)}</td>
-          <td>${statusPill(lims)}</td>
-          <td>${statusPill(bio)}</td>
-          <td>${landedAs}</td>
-        </tr>
-      `;
-    })
-    .join("");
+    const strong = document.createElement("strong");
+    strong.textContent = label;
+    const span = document.createElement("span");
+    span.textContent = detail;
 
+    node.append(strong, span);
+    return node;
+  });
+  thread.replaceChildren(...threadNodes);
+
+  const rows = scenario.rows.map(([sample, cell, handoff, lims, bio, landedAs]) => {
+    const row = document.createElement("tr");
+    const sampleCell = document.createElement("td");
+    const sampleStrong = document.createElement("strong");
+    sampleStrong.textContent = sample;
+    sampleCell.append(sampleStrong);
+
+    const cellStatus = document.createElement("td");
+    cellStatus.append(statusPill(cell));
+    const handoffStatus = document.createElement("td");
+    handoffStatus.append(statusPill(handoff));
+    const limsStatus = document.createElement("td");
+    limsStatus.append(statusPill(lims));
+    const bioStatus = document.createElement("td");
+    bioStatus.append(statusPill(bio));
+    const landedAsCell = document.createElement("td");
+    landedAsCell.textContent = landedAs;
+
+    row.append(sampleCell, cellStatus, handoffStatus, limsStatus, bioStatus, landedAsCell);
+    return row;
+  });
+  tbody.replaceChildren(...rows);
+}
+
+function updateActiveButton(key) {
   buttons.forEach((button) => {
     const isActive = button.dataset.scenario === key;
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
+}
+
+async function fetchLiveScenario(key) {
+  const response = await fetch("/api/demo", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ scenario: key }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Demo API returned ${response.status}`);
+  }
+
+  return response.json();
+}
+
+function buildThreadFromSamples(samples) {
+  const allOk = (field) => samples.every((sample) => sample[field]);
+
+  return [
+    ["Cell", allOk("cell_ok"), allOk("cell_ok") ? "Robot runs completed" : "Robot run missing"],
+    [
+      "Hand-off",
+      allOk("handoff_ok"),
+      allOk("handoff_ok") ? "Transfer events confirmed" : "Transfer event missing or remapped",
+    ],
+    ["LIMS", allOk("lims_ok"), allOk("lims_ok") ? "Records accepted" : "Record missing or rejected"],
+    [
+      "Bioinformatics",
+      allOk("bioinformatics_ok"),
+      allOk("bioinformatics_ok") ? "Inputs complete" : "Downstream input missing",
+    ],
+  ];
+}
+
+function liveScenarioToViewModel(data) {
+  return {
+    title: liveTitles[data.scenario] || data.summary,
+    copy: data.summary,
+    thread: buildThreadFromSamples(data.samples),
+    rows: data.samples.map((sample) => [
+      sample.sample_id,
+      sample.cell_ok,
+      sample.handoff_ok,
+      sample.lims_ok,
+      sample.bioinformatics_ok,
+      sample.landed_as || "-",
+    ]),
+  };
+}
+
+async function renderScenario(key) {
+  setDemoStatus("Running live diagnostic...");
+  try {
+    const liveData = await fetchLiveScenario(key);
+    renderScenarioView(liveScenarioToViewModel(liveData));
+    setDemoStatus("Live diagnostic complete");
+  } catch (_error) {
+    renderScenarioView(scenarios[key]);
+    setDemoStatus("Using offline demo data");
+  }
+
+  updateActiveButton(key);
 }
 
 buttons.forEach((button) => {
