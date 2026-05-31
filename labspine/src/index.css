@@ -82,23 +82,42 @@ body {
 }
 
 .labspine-app > .bg-slate-900:first-of-type {
-  background: rgba(255, 255, 255, 0.58) !important;
-  border-color: rgba(21, 22, 15, 0.16) !important;
+  margin: clamp(14px, 2.6vw, 38px) clamp(14px, 2.6vw, 38px) 0;
+  padding: 10px clamp(16px, 2vw, 24px) !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 0 !important;
+  border-radius: 3px 3px 0 0;
   color: #243016 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   backdrop-filter: blur(18px) saturate(1.35);
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 
 .labspine-app > header {
   margin: clamp(14px, 2.6vw, 38px);
+  margin-top: 0;
   margin-bottom: 0;
   padding: clamp(24px, 3.8vw, 46px) !important;
   background: var(--lab-card) !important;
   border: 0 !important;
-  border-radius: 3px;
+  border-radius: 0 0 3px 3px;
   box-shadow:
     0 34px 90px -34px rgba(18, 40, 15, 0.42),
     0 2px 0 rgba(255, 255, 255, 0.5) inset;
+}
+
+.labspine-app > header::before {
+  content: "LIVE WORKCELL DEMO";
+  display: block;
+  margin-bottom: clamp(18px, 2.8vw, 32px);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lab-line);
+  color: var(--lab-muted);
+  font-family: var(--lab-mono);
+  font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
 .labspine-app > header h1 {
@@ -123,14 +142,15 @@ body {
   max-width: 100%;
   aspect-ratio: 680 / 118;
   height: auto;
-  filter: brightness(0) invert(1);
+  filter: brightness(0) saturate(100%);
 }
 
 .labspine-app > header p {
-  max-width: 62ch;
+  max-width: 54ch;
   color: var(--lab-muted) !important;
-  font-size: clamp(1rem, 1.35vw, 1.2rem) !important;
-  line-height: 1.36;
+  font-size: clamp(1.08rem, 1.55vw, 1.32rem) !important;
+  line-height: 1.28;
+  letter-spacing: -0.004em;
 }
 
 .labspine-app > header .bg-indigo-500\/10 {
@@ -149,7 +169,7 @@ body {
 
 .labspine-app > section {
   margin-top: clamp(14px, 2.6vw, 38px);
-  padding: clamp(18px, 2.2vw, 30px) !important;
+  padding: clamp(20px, 2.6vw, 36px) !important;
   background: rgba(255, 255, 255, 0.92) !important;
   border: 0 !important;
   border-radius: 3px;
@@ -157,7 +177,7 @@ body {
 }
 
 .labspine-app > div:nth-of-type(3) {
-  margin-top: clamp(14px, 2.6vw, 38px);
+  margin-top: clamp(10px, 1.6vw, 22px);
   background: var(--lab-dark) !important;
   border: 0 !important;
   border-radius: 3px 3px 0 0;
@@ -196,6 +216,39 @@ body {
 .labspine-app button {
   border-radius: 2px !important;
   letter-spacing: 0;
+}
+
+.labspine-app > section > .max-w-7xl {
+  gap: 0 !important;
+  border-top: 1px solid var(--lab-line);
+  border-left: 1px solid var(--lab-line);
+}
+
+.labspine-app > section > .max-w-7xl > div {
+  min-height: 116px;
+  padding: 18px 18px 16px !important;
+  border: 0 !important;
+  border-right: 1px solid var(--lab-line) !important;
+  border-bottom: 1px solid var(--lab-line) !important;
+  border-radius: 0 !important;
+}
+
+.labspine-app > section > .max-w-7xl > div p:first-of-type {
+  font-family: var(--lab-mono);
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.labspine-app > section > .max-w-7xl > div [class*="absolute"][class*="top-0"][class*="right-0"] {
+  top: 10px !important;
+  right: 10px !important;
+  padding: 4px 9px !important;
+  background: var(--lab-lime) !important;
+  border: 0 !important;
+  color: var(--lab-ink) !important;
+  font-weight: 700;
 }
 
 .labspine-app input[type="range"] {
@@ -281,6 +334,8 @@ body {
 .labspine-app .text-indigo-400,
 .labspine-app .text-purple-300,
 .labspine-app .text-purple-400,
+.labspine-app .text-blue-300,
+.labspine-app .text-blue-400,
 .labspine-app .text-cyan-400,
 .labspine-app .text-emerald-400 {
   color: var(--lab-lime) !important;
@@ -290,6 +345,8 @@ body {
 .labspine-app > section .text-indigo-400,
 .labspine-app > section .text-purple-300,
 .labspine-app > section .text-purple-400,
+.labspine-app > section .text-blue-300,
+.labspine-app > section .text-blue-400,
 .labspine-app > section .text-cyan-400,
 .labspine-app > section .text-emerald-400 {
   color: var(--lab-accent) !important;
@@ -308,6 +365,7 @@ body {
 
 .labspine-app .bg-indigo-600,
 .labspine-app .bg-purple-600,
+.labspine-app .bg-purple-900,
 .labspine-app .bg-emerald-600,
 .labspine-app .bg-gradient-to-r {
   background: var(--lab-accent) !important;
@@ -326,6 +384,7 @@ body {
 .labspine-app .bg-purple-950\/30,
 .labspine-app .bg-purple-950\/40,
 .labspine-app .bg-cyan-500\/5,
+.labspine-app .bg-blue-950\/20,
 .labspine-app .bg-emerald-950\/10,
 .labspine-app .bg-emerald-950\/20,
 .labspine-app .bg-emerald-950\/30 {
@@ -346,6 +405,9 @@ body {
 .labspine-app .border-indigo-500\/20,
 .labspine-app .border-purple-500,
 .labspine-app .border-purple-500\/20,
+.labspine-app .border-purple-600\/50,
+.labspine-app .border-blue-500\/40,
+.labspine-app .border-blue-500\/45,
 .labspine-app .border-cyan-500 {
   border-color: var(--lab-lime) !important;
 }
@@ -384,6 +446,80 @@ body {
 .labspine-app h3,
 .labspine-app h4 {
   letter-spacing: -0.01em;
+}
+
+.labspine-app h2,
+.labspine-app h3 {
+  font-weight: 700;
+}
+
+.labspine-app main h2,
+.labspine-app main h3 {
+  color: #f3f4ec !important;
+}
+
+.labspine-app main [class*="rounded"] {
+  border-radius: 3px !important;
+}
+
+.labspine-app main .grid > .bg-slate-900,
+.labspine-app main .grid > .bg-slate-950 {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.labspine-app > div:nth-of-type(3) button {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.labspine-app > div:nth-of-type(3) button[class*="border-indigo"],
+.labspine-app > div:nth-of-type(3) button[class*="border-purple"],
+.labspine-app > div:nth-of-type(3) button[class*="border-cyan"] {
+  background: rgba(200, 242, 74, 0.08) !important;
+  border-color: var(--lab-lime) !important;
+  color: #f3f4ec !important;
+}
+
+.labspine-app > div.bg-slate-900:first-of-type {
+  background: rgba(255, 255, 255, 0.68) !important;
+  color: #243016 !important;
+}
+
+.labspine-app > div.bg-slate-900:first-of-type .bg-emerald-500 {
+  background-color: var(--lab-accent) !important;
+}
+
+.labspine-app > header.bg-slate-950 {
+  background: var(--lab-card) !important;
+  color: var(--lab-ink) !important;
+}
+
+.labspine-app > header.bg-slate-950 p,
+.labspine-app > header.bg-slate-950 .text-slate-400,
+.labspine-app > header.bg-slate-950 .text-slate-500 {
+  color: var(--lab-muted) !important;
+}
+
+.labspine-app > header.bg-slate-950 .bg-slate-900 {
+  background: #efefea !important;
+  border-color: var(--lab-line) !important;
+}
+
+.labspine-app > header.bg-slate-950 button:not(:hover) {
+  color: var(--lab-muted) !important;
+}
+
+.labspine-app > header.bg-slate-950 button.bg-indigo-600,
+.labspine-app > header.bg-slate-950 button.bg-emerald-600,
+.labspine-app > header.bg-slate-950 button[class*="bg-amber"] {
+  background: var(--lab-accent) !important;
+  border-color: var(--lab-accent) !important;
+  color: #fff !important;
+}
+
+.labspine-app > header.bg-slate-950 button[title="Reset metrics"] {
+  background: transparent !important;
+  border-color: var(--lab-line) !important;
 }
 
 .labspine-app table thead {

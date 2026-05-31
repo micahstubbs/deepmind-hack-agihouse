@@ -997,7 +997,7 @@ export default function App() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-slate-900 p-6 rounded-2xl border border-slate-800/80">
                 <div className="lg:col-span-12 flex justify-between items-center border-b border-slate-800 pb-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-white tracking-tight">🔬 Opentrons Deck Architecture Simulator Map</h3>
+                    <h3 className="text-sm font-semibold text-white tracking-tight">Opentrons Deck Architecture Simulator Map</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Physical layout of current workcell slots of the active champion.</p>
                   </div>
                   <div className="flex bg-slate-950 p-1 rounded border border-slate-800 font-mono text-xs">
@@ -1217,7 +1217,7 @@ export default function App() {
                     )}
                     {(diagnosisState === "running_log" || diagnosisState === "analyzing") && (
                       <div className="text-indigo-400 animate-pulse font-bold mt-2">
-                        {"⏳ ".repeat(3)} [CORE DIAG TRACKER ACTIVE]
+                        [CORE DIAG TRACKER ACTIVE]
                       </div>
                     )}
                   </div>
@@ -1398,7 +1398,7 @@ export default function App() {
               <div className="lg:col-span-5 bg-slate-900 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between h-[540px]">
                 <div className="space-y-4 overflow-y-auto flex-1">
                   <div>
-                    <h3 className="text-sm font-semibold text-white tracking-tight">📋 Workcell Bill of Materials (BOM)</h3>
+                    <h3 className="text-sm font-semibold text-white tracking-tight">Workcell Bill of Materials (BOM)</h3>
                     <p className="text-xs text-slate-500 mt-0.5">Hardware elements currently selected for Composed Champion v{composedChampion.version}</p>
                   </div>
 
