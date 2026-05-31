@@ -17,6 +17,12 @@ from cellforge.assay import AssaySpec
 from cellforge.catalog import default_cell_instruments
 from cellforge.compilers import compile_hamilton_protocol
 from cellforge.diagnostician import diagnose
+from cellforge.deepmind import (
+    DeepMindClient,
+    DeepMindConfigError,
+    GeminiAPIError,
+    load_deepmind_config,
+)
 from cellforge.graduation import TierLedger, record_from_objects
 from cellforge.nl_frontend import assay_spec_from_text
 from cellforge.operator import MockInstrumentBackend, Operator
@@ -78,8 +84,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--graduate", type=int, nargs="?", const=11, default=0, metavar="N",
                         help="run N clean prediction-vs-reality cycles and show the trust tier "
                              "promote advisory->config->operator (then a disagreement demotes)")
+    parser.add_argument("--deepmind-smoke", action="store_true",
+                        help="verify the .env-backed DeepMind/Gemini API integration and exit")
     args = parser.parse_args(argv)
     try:
+        if args.deepmind_smoke:
+            return _deepmind_smoke()
         return _run(args)
     except CliError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -219,6 +229,25 @@ def _run(args) -> int:
     report_path = args.out / "report.md"
     report_path.write_text(_render_report(spec, result, report))
     print(f"\nWrote: {protocol_path}  and  {report_path}")
+    return 0
+
+
+def _deepmind_smoke() -> int:
+    try:
+        config = load_deepmind_config()
+        client = DeepMindClient(config)
+        text = client.generate_text(
+            "Return exactly this token and no other text: cellforge-deepmind-ok"
+        ).strip()
+    except (DeepMindConfigError, GeminiAPIError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if "cellforge-deepmind-ok" not in text:
+        print("error: Gemini API smoke check returned an unexpected response", file=sys.stderr)
+        return 2
+
+    print(f"DeepMind/Gemini API smoke check: ok ({config.model})")
     return 0
 
 

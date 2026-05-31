@@ -1,6 +1,7 @@
 """End-to-end CLI smoke tests."""
 
 import re
+from types import SimpleNamespace
 
 from cellforge.cli import main
 
@@ -195,3 +196,37 @@ def test_cli_graduate_off_by_default(tmp_path, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     assert "Tier graduation across runs" not in out
+
+
+def test_cli_deepmind_smoke_uses_client_and_exits(monkeypatch, capsys):
+    class FakeClient:
+        def generate_text(self, prompt: str) -> str:
+            assert "cellforge-deepmind-ok" in prompt
+            return "cellforge-deepmind-ok"
+
+    monkeypatch.setattr(
+        "cellforge.cli.load_deepmind_config",
+        lambda: SimpleNamespace(model="gemini-test-model"),
+    )
+    monkeypatch.setattr("cellforge.cli.DeepMindClient", lambda _config: FakeClient())
+
+    rc = main(["--deepmind-smoke"])
+    captured = capsys.readouterr()
+
+    assert rc == 0
+    assert "DeepMind/Gemini API smoke check: ok" in captured.out
+    assert "Advisory artifacts" not in captured.out
+
+
+def test_cli_deepmind_smoke_reports_missing_key(monkeypatch, capsys):
+    from cellforge.deepmind import DeepMindConfigError
+
+    def missing_config():
+        raise DeepMindConfigError("Set GEMINI_API_KEY in .env")
+
+    monkeypatch.setattr("cellforge.cli.load_deepmind_config", missing_config)
+
+    rc = main(["--deepmind-smoke"])
+
+    assert rc == 2
+    assert "Set GEMINI_API_KEY" in capsys.readouterr().err
