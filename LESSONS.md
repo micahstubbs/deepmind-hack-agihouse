@@ -47,3 +47,15 @@
 **Solution**: `tests/test_science_skills.py` builds the same spec with and without context and asserts identical op signatures, plus degrade-to-`None` tests for missing/malformed fixtures. The enrichment field on `AssaySpec` is typed `context: object | None` and ignored by `build_process`.
 
 **Prevention**: Any new optional layer (narration, telemetry, enrichment) over a verifier-grounded core ships with an invariant test proving the core path is unchanged when the layer is present vs. absent.
+
+## 2026-05-30T18:15 - Gemini Live native-audio rejects TEXT-only WebSocket sessions
+
+**Problem**: A Gemini Live API WebSocket probe initially opened the socket but closed before setup completed, which could be mistaken for a successful connectivity test if the harness only checks `onopen`.
+
+**Root Cause**: The current native-audio Live model (`gemini-2.5-flash-native-audio-preview-12-2025`) rejects `responseModalities: ["TEXT"]` with close code 1007. A real pass required `responseModalities: ["AUDIO"]`, waiting for `setupComplete`, sending a client turn, receiving streamed audio bytes, receiving `turnComplete`, and closing cleanly.
+
+**Lesson**: For stateful AI APIs, transport-level connection success is not API success. A Live API harness must assert protocol milestones and payload evidence, not just WebSocket open/close behavior.
+
+**Solution**: Updated the harness to treat Live as successful only when it observes `setupComplete`, receives server messages with nonzero PCM audio bytes, observes `turnComplete`, and closes with code 1000. The successful run streamed 90,240 bytes of PCM audio and returned token usage metadata.
+
+**Prevention**: When adding Live/streaming API probes, log close codes and reasons during debugging, then encode the required protocol milestones as pass criteria in the reusable harness.
