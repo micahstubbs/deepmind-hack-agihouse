@@ -1,4 +1,4 @@
-# cellforge · LabSpine
+# LabSpine
 
 **An agent that designs, configures, and *diagnoses* a heterogeneous lab-automation workcell — end to end, with no physical lab hardware.**
 
