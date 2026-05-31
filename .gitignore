@@ -19,3 +19,6 @@ fixtures/science-skills/*/raw/
 # Local Claude/Codex session files
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Playwright MCP snapshot artifacts
+.playwright-mcp/
