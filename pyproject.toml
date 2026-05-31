@@ -14,7 +14,8 @@ dependencies = []
 [project.optional-dependencies]
 # The real Opentrons simulator. Optional: the structural validator runs without it.
 opentrons = ["opentrons>=7.0"]
-dev = ["pytest>=7"]
+web = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
+dev = ["pytest>=7", "httpx>=0.27"]
 
 [project.scripts]
 cellforge = "cellforge.cli:main"
