@@ -1,0 +1,8 @@
+{
+  "name": "LabSpine",
+  "description": "A swarming parallel AI agent design and rebase/composition framework for lab-automation workcells with structured diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
