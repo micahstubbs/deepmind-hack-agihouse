@@ -256,6 +256,8 @@
     justify-content:stretch;
     text-align:left;
     border:1.5px solid var(--dark-line);
+    aspect-ratio:16 / 9;
+    align-self:center;
   }
   .screenshot-panel img{
     width:100%;
@@ -273,6 +275,30 @@
     display:flex;
     flex-direction:column;
     padding:30px 44px;
+  }
+
+  .option-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:18px;
+  }
+  .option-card{
+    min-height:236px;
+    border:1.5px solid var(--line);
+    padding:24px 24px 22px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .option-card strong{
+    display:block;
+    font-size:var(--type-heading);
+    line-height:1.06;
+    letter-spacing:-0.012em;
+  }
+  .option-card .mono-label{
+    font-size:16px;
+    line-height:1.5;
   }
 </style>
 </head>
@@ -297,12 +323,42 @@
     </div>
   </section>
 
-  <!-- 2 · THE PROBLEM -->
+  <!-- 2 · THE PAPER -->
+  <section data-label="AutoScientists paper">
+    <div class="slide">
+      <div class="mesh"></div>
+      <div class="card">
+        <div class="kicker"><span class="num">01</span><span>The paper</span><span class="rule"></span><span>recent inspiration</span></div>
+        <div style="flex:1; display:flex; gap:72px; align-items:stretch; margin-top:46px;">
+          <div style="flex:1.05; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="mono-label" style="color:var(--accent); font-weight:700; margin-bottom:22px;">GAO · FANG · ZITNIK · ARXIV 2605.28655V1 · MAY 27 2026 · arxiv.org/abs/2605.28655</div>
+              <h2 class="title t2" style="max-width:17ch;">AutoScientists showed the right shape for scientific agents.</h2>
+            </div>
+            <p class="body" style="margin:0; max-width:32ch; color:var(--mute);">Decentralized teams, shared experimental state, critique before compute, experiment logs, dead-end memory, and proof artifacts.</p>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; border-left:1.5px solid var(--line); padding-left:54px;">
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <div class="body" style="display:flex; gap:20px; align-items:baseline;"><span class="mono-label" style="flex:none; color:var(--accent); font-weight:700;">BORROW</span><span>the shared-state swarm pattern: champion, log, forum, team queues.</span></div>
+              <div class="body" style="display:flex; gap:20px; align-items:baseline;"><span class="mono-label" style="flex:none; color:var(--accent); font-weight:700;">TEST</span><span>the part the paper did not exercise: true concurrency.</span></div>
+              <div class="body" style="display:flex; gap:20px; align-items:baseline;"><span class="mono-label" style="flex:none; color:var(--accent); font-weight:700;">ADD</span><span>rebase / compose so stale-base wins can stack instead of collide.</span></div>
+            </div>
+            <div style="background:var(--ink); padding:26px 30px;">
+              <p class="mono-label" style="margin:0; color:rgba(255,255,255,.82); line-height:1.55;">Quorum = cellforge × AutoScientists, converged onto lab-automation workcell design.</p>
+            </div>
+          </div>
+        </div>
+        <div class="pagenum">02 / 12</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · THE PROBLEM -->
   <section data-label="The problem">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">01</span><span>The problem</span><span class="rule"></span></div>
+        <div class="kicker"><span class="num">02</span><span>The problem</span><span class="rule"></span></div>
         <div style="flex:1; display:flex; gap:80px; align-items:stretch; margin-top:46px;">
           <div style="flex:1.05; display:flex; flex-direction:column; justify-content:flex-start; gap:44px;">
             <h2 class="title" style="max-width:15ch;">Parallel design stops <span class="accent">paying off.</span></h2>
@@ -318,17 +374,17 @@
             </div>
           </div>
         </div>
-        <div class="pagenum">02 / 10</div>
+        <div class="pagenum">03 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 3 · THE IDEA -->
+  <!-- 4 · THE IDEA -->
   <section data-label="The idea">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">02</span><span>The idea</span><span class="rule"></span><span>labspine</span></div>
+        <div class="kicker"><span class="num">03</span><span>The idea</span><span class="rule"></span><span>labspine</span></div>
         <div class="head">
           <h2 class="title" style="max-width:20ch;">Up to 30 agents design heterogeneous workcells <span class="accent">in parallel.</span></h2>
         </div>
@@ -356,17 +412,17 @@
             </div>
           </div>
         </div>
-        <div class="pagenum">03 / 10</div>
+        <div class="pagenum">04 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 4 · THE FIX -->
+  <!-- 5 · THE FIX -->
   <section data-label="The fix">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">03</span><span>The fix</span><span class="rule"></span><span>rebase / compose</span></div>
+        <div class="kicker"><span class="num">04</span><span>The fix</span><span class="rule"></span><span>rebase / compose</span></div>
         <div class="head">
           <h2 class="title" style="max-width: 18ch; line-height: 0.9">Replay the stale win onto the current champion — then <span class="accent">re-verify.</span></h2>
         </div>
@@ -385,19 +441,19 @@
             <p class="body" style="margin:0; flex:1; border-left:1.5px solid var(--line); padding-left:44px;">One canonical cell model that every agent reads and writes — the <strong>spine</strong> — is what makes composition possible.</p>
           </div>
         </div>
-        <div class="pagenum">04 / 10</div>
+        <div class="pagenum">05 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 5 · ACT 1 — MONEY SHOT (LIVE) -->
+  <!-- 6 · ACT 1 — MONEY SHOT (LIVE) -->
   <section data-label="Act 1 — money shot">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">04</span><span>Act 1 — the money shot</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
-        <div style="display:flex; gap:48px; flex:1; margin-top:46px;">
-          <div style="flex:0.9; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="kicker"><span class="num">05</span><span>Act 1 — the money shot</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
+        <div style="display:flex; gap:42px; flex:1; margin-top:46px; align-items:center;">
+          <div style="flex:0.78; align-self:stretch; display:flex; flex-direction:column; justify-content:space-between;">
             <h2 class="title t2">Same seed.<br>30 agents.<br>Split-screen.</h2>
             <div style="margin-top:40px; display:flex; flex-direction:column; gap:20px;">
               <div style="display:flex; gap:18px; align-items:baseline;"><span class="mono-label" style="flex:none; background:rgba(229,64,42,.14); color:var(--red); padding:3px 10px;">BASELINE</span><span class="body">Stale-base winners <span style="color:var(--red);">strand in red.</span> Work thrown away.</span></div>
@@ -405,23 +461,23 @@
             </div>
             <p class="mono-label" style="margin:36px 0 0; line-height:1.5; max-width:34ch;">Agent A's cheaper instrument + Agent B's tighter deck → <span class="accent" style="font-weight:700;">cheaper AND tighter</span>, proven by the simulator.</p>
           </div>
-          <div class="panel screenshot-panel" style="flex:1.1;">
-            <img src="assets/labspine-app-act1-workspace.png" alt="Local LabSpine Act 1 split-screen swarm demo">
+          <div class="panel screenshot-panel" style="flex:1.28;">
+            <img src="assets/labspine-app-act1-deck-crop.png" alt="Local LabSpine Act 1 split-screen swarm demo">
           </div>
         </div>
-        <div class="pagenum">05 / 10</div>
+        <div class="pagenum">06 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 6 · ACT 2 — DIAGNOSTICIAN (LIVE) -->
+  <!-- 7 · ACT 2 — DIAGNOSTICIAN (LIVE) -->
   <section data-label="Act 2 — the Diagnostician">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">05</span><span>Act 2 — the Diagnostician</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
-        <div style="display:flex; gap:48px; flex:1; margin-top:46px;">
-          <div style="flex:0.95; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="kicker"><span class="num">06</span><span>Act 2 — the Diagnostician</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
+        <div style="display:flex; gap:42px; flex:1; margin-top:46px; align-items:center;">
+          <div style="flex:0.78; align-self:stretch; display:flex; flex-direction:column; justify-content:space-between;">
             <h2 class="title t2" style="max-width:14ch;">It doesn't just design — it <span class="accent">diagnoses.</span></h2>
             <div style="margin-top:36px; display:flex; flex-direction:column; gap:18px;">
               <div class="body" style="display:flex; gap:18px;"><span class="arrow" style="flex:none;">→</span><span>Run the champion, inject a break: <span style="font-family:var(--mono); font-size:var(--type-small);">silent_drop · wrong_id · lims_reject</span></span></div>
@@ -430,21 +486,71 @@
             </div>
             <p class="mono-label" style="margin:34px 0 0; line-height:1.55;">ARTIFACT BUNDLE&nbsp;&nbsp;out/protocol.py · deck diagram · BOM · Diagnostician report</p>
           </div>
-          <div class="panel screenshot-panel" style="flex:1;">
-            <img src="assets/labspine-app-act2-workspace.png" alt="Local LabSpine Act 2 diagnostician fault trace">
+          <div class="panel screenshot-panel" style="flex:1.28;">
+            <img src="assets/labspine-app-act2-deck-crop.png" alt="Local LabSpine Act 2 diagnostician fault trace">
           </div>
         </div>
-        <div class="pagenum">06 / 10</div>
+        <div class="pagenum">07 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 7 · ARCHITECTURE -->
+  <!-- 8 · CELLFORGE OPTIONS -->
+  <section data-label="CellForge options">
+    <div class="slide">
+      <div class="mesh"></div>
+      <div class="card">
+        <div class="kicker"><span class="num">07</span><span>CellForge options</span><span class="rule"></span><span>the lab engine under the swarm</span></div>
+        <div class="head">
+          <h2 class="title t2" style="max-width:24ch;">CellForge is an <span class="accent">option surface</span> for lab automation.</h2>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:34px;">
+          <div class="option-grid">
+            <div class="option-card">
+              <div>
+                <span class="mono-label" style="color:var(--accent); font-weight:700;">INPUTS</span>
+                <strong>Text or structured assay specs</strong>
+              </div>
+              <div class="mono-label">--from-text<br>--assay</div>
+            </div>
+            <div class="option-card">
+              <div>
+                <span class="mono-label" style="color:var(--accent); font-weight:700;">BACKENDS</span>
+                <strong>One model, multiple robot targets</strong>
+              </div>
+              <div class="mono-label">Opentrons protocol<br>Hamilton STAR --hamilton</div>
+            </div>
+            <div class="option-card">
+              <div>
+                <span class="mono-label" style="color:var(--accent); font-weight:700;">VERIFICATION</span>
+                <strong>Compile, validate, simulate, repair</strong>
+              </div>
+              <div class="mono-label">structural checks<br>--opentrons-sim</div>
+            </div>
+            <div class="option-card">
+              <div>
+                <span class="mono-label" style="color:var(--accent); font-weight:700;">OPERATIONS</span>
+                <strong>Run evidence, not just plans</strong>
+              </div>
+              <div class="mono-label">--inject-break<br>--operator-dry-run<br>--graduate</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:56px; border-top:1.5px solid var(--line); padding-top:28px;">
+            <p class="body" style="margin:0; flex:1;">Every run prints a deadlock-free schedule, per-instrument utilization, BOM, deck diagram, compiled protocol, and Diagnostician hand-off reconciliation.</p>
+            <p class="body" style="margin:0; flex:1;">That option surface is why a swarm patch can be judged against <span class="accent">real executable lab constraints</span>, not a presentation-only score.</p>
+          </div>
+        </div>
+        <div class="pagenum">08 / 12</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · ARCHITECTURE -->
   <section data-label="Architecture">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">06</span><span>Architecture</span><span class="rule"></span><span>both modes, identical pipeline</span></div>
+        <div class="kicker"><span class="num">08</span><span>Architecture</span><span class="rule"></span><span>both modes, identical pipeline</span></div>
         <div class="head"><h2 class="title t3" style="max-width:26ch;">One pipeline. <span class="accent">Two modes.</span></h2></div>
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
           <div style="background:var(--ink); color:#fff; padding:22px 30px; display:flex; justify-content:space-between; align-items:center;">
@@ -466,22 +572,22 @@
             </div>
           </div>
           <div style="height:28px; display:flex; padding-left:9%;"><span class="arrow">│ verify · un-gameable</span></div>
-          <div style="background:var(--accent); color:#fff; padding:22px 30px; width:53%;">
+          <div style="background:var(--accent); color:#fff; padding:22px 30px; width:61%;">
             <div class="body" style="font-weight:700; line-height:1.1;">cellforge <span class="mono-label" style="color:rgba(255,255,255,.7);">· hardware-free</span></div>
-            <div class="mono-label" style="margin-top:6px; color:rgba(255,255,255,.7);">catalog · solver · opentrons_simulate</div>
+            <div class="mono-label" style="margin-top:6px; color:rgba(255,255,255,.7);">text/JSON · solver · Opentrons/Hamilton · simulate · diagnose</div>
           </div>
         </div>
-        <div class="pagenum">07 / 10</div>
+        <div class="pagenum">09 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 8 · THE STACK -->
+  <!-- 10 · THE STACK -->
   <section data-label="The stack">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card">
-        <div class="kicker"><span class="num">07</span><span>The stack</span><span class="rule"></span><span>load-bearing, not decorative</span></div>
+        <div class="kicker"><span class="num">09</span><span>The stack</span><span class="rule"></span><span>load-bearing, not decorative</span></div>
         <div class="head">
           <h2 class="title t2" style="max-width:22ch;">Every piece is doing real work.</h2>
         </div>
@@ -499,20 +605,20 @@
           <div style="flex:1; padding:40px 0 0 40px;">
             <div><span style="display:inline-block; background:var(--accent); color:#fff; font-family:var(--mono); font-weight:700; font-size:var(--type-small); padding:3px 11px;">03</span></div>
             <div class="subhead" style="margin:16px 0 14px;">cellforge</div>
-            <p class="body" style="margin:0;">Real, hardware-free Python: catalog + solver + <span class="mono-label">opentrons_simulate</span> — the un-gameable verifier. Anti-gaming is free.</p>
+            <p class="body" style="margin:0;">Real, hardware-free Python: text/JSON inputs, solver, Opentrons/Hamilton compilers, simulator validation, Diagnostician, schedule, and operator dry-run.</p>
           </div>
         </div>
-        <div class="pagenum">08 / 10</div>
+        <div class="pagenum">10 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 9 · WHY IT HOLDS UP -->
+  <!-- 11 · WHY IT HOLDS UP -->
   <section data-label="Why it holds up">
     <div class="slide">
       <div class="mesh"></div>
       <div class="card card--dark">
-        <div class="kicker"><span class="num">08</span><span>Why it holds up</span><span class="rule"></span><span>the contribution</span></div>
+        <div class="kicker"><span class="num">10</span><span>Why it holds up</span><span class="rule"></span><span>the contribution</span></div>
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
           <p class="title t2" style="line-height:1.08; margin:0; max-width:26ch; text-wrap:balance;">The first <span class="accent">true-concurrency characterization</span> of an agent-design swarm — plus a composition fix that makes parallel design <span style="background:var(--lime); color:var(--ink); padding:0 10px;">compound.</span></p>
           <p class="body" style="margin:34px 0 0; max-width:46ch; color:#9DA08F;">On an un-gameable real-simulator verifier, emitting a runnable protocol.</p>
@@ -521,18 +627,18 @@
           <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Every claim is <strong>measured, not asserted.</strong></p></div>
           <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Worst case is still a real first result.</p></div>
         </div>
-        <div class="pagenum">09 / 10</div>
+        <div class="pagenum">11 / 12</div>
       </div>
     </div>
   </section>
 
-  <!-- 10 · EMBLEM CLOSE -->
+  <!-- 12 · EMBLEM CLOSE -->
   <section data-label="labspine emblem">
     <div class="slide">
       <div class="mesh"></div>
         <div class="card card--dark" style="align-items:center; justify-content:center; text-align:center;">
           <img src="assets/labspine-emblem.svg" alt="labspine emblem" style="width:520px; max-width:64%; height:auto;">
-          <div class="pagenum">10 / 10</div>
+          <div class="pagenum">12 / 12</div>
         </div>
       </div>
   </section>

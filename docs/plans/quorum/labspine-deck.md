@@ -1,6 +1,6 @@
 # labspine — demo deck (text)
 
-> Hackathon demo deck, judge-facing. **9 slides · ~4–4.5 min talk + live demo.**
+> Hackathon demo deck, judge-facing. **10 content slides + close · ~4.5–5 min talk + live demo.**
 > Each slide = **On screen** (what the slide shows) + **🎤 Talk track** (what you say).
 > Source of truth for content: [`labspine.md`](labspine.md). Slide separators are `---` (Marp/reveal-compatible).
 
@@ -18,7 +18,22 @@
 
 ---
 
-## 2 · The problem  ·  ~30s
+## 2 · The paper  ·  ~25s
+
+**On screen:**
+
+> **AutoScientists** showed the right shape for scientific agents.
+> <small>Gao · Fang · Zitnik · arXiv 2605.28655v1 · May 27 2026 · https://arxiv.org/abs/2605.28655</small>
+
+- **Borrow:** shared-state swarm pattern: champion, log, forum, team queues.
+- **Test:** the part the paper did not exercise: true concurrency.
+- **Add:** rebase / compose so stale-base wins can stack instead of collide.
+
+**🎤 Talk track:** "This was inspired by AutoScientists, a paper from Gao, Fang, and Zitnik that came out on May 27. It gets the structure right for serious scientific agents: shared state, teams, logs, critique, and proof artifacts. We borrow that shape, test the concurrency case it did not exercise, and add the rebase/compose layer for lab automation design."
+
+---
+
+## 3 · The problem  ·  ~30s
 
 **On screen:**
 
@@ -27,11 +42,11 @@
 - A win built on a champion that already moved on → **stranded**, or it **clobbers** another agent's win.
 - **Parallel design stops paying off.**
 
-**🎤 Talk track:** "Swarms of design agents are the obvious next step. But run them truly concurrently and the wins collide — one agent improves a design that another has already replaced, so the work strands or overwrites. Adding agents stops helping. An AutoScientists-style swarm was only ever evaluated *sequentially* — so nobody had measured this."
+**🎤 Talk track:** "Swarms of design agents are the obvious next step. But run them truly concurrently and the wins collide — one agent improves a design that another has already replaced, so the work strands or overwrites. Adding agents stops helping. That is the gap we wanted to make visible and measure."
 
 ---
 
-## 3 · labspine — the idea  ·  ~35s
+## 4 · labspine — the idea  ·  ~35s
 
 **On screen:**
 
@@ -44,7 +59,7 @@
 
 ---
 
-## 4 · The fix — REBASE / COMPOSE  ·  ~30s
+## 5 · The fix — REBASE / COMPOSE  ·  ~30s
 
 **On screen:**
 
@@ -57,7 +72,7 @@
 
 ---
 
-## 5 · Act 1 — the money shot  ·  ~50s  ·  🔴 LIVE
+## 6 · Act 1 — the money shot  ·  ~50s  ·  🔴 LIVE
 
 **On screen:**
 
@@ -74,7 +89,7 @@
 
 ---
 
-## 6 · Act 2 — the Diagnostician  ·  ~35s  ·  🔴 LIVE
+## 7 · Act 2 — the Diagnostician  ·  ~35s  ·  🔴 LIVE
 
 **On screen:**
 
@@ -89,7 +104,7 @@
 
 ---
 
-## 7 · Architecture  ·  ~25s
+## 8 · Architecture  ·  ~25s
 
 **On screen:**
 
@@ -118,7 +133,7 @@
 
 ---
 
-## 8 · The stack — load-bearing, not decorative  ·  ~25s
+## 9 · The stack — load-bearing, not decorative  ·  ~25s
 
 **On screen:**
 
@@ -130,7 +145,7 @@
 
 ---
 
-## 9 · Why it holds up  ·  ~25s
+## 10 · Why it holds up  ·  ~25s
 
 **On screen:**
 
