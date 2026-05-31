@@ -58,6 +58,24 @@ def validate_structural(model: CellModel) -> list[Diagnostic]:
                 )
             )
 
+        # Typed per-instrument capability schema (grounding layer 1 enrichment).
+        # Catches what the volume check can't: missing required params, bad types,
+        # out-of-range cycles/temps, etc. Capabilities with no schema pass freely.
+        for violation in cap.validate_params(op.params):
+            # Avoid double-reporting the volume-over-max case already flagged above.
+            if vol is not None and "max_volume_ul" in cap.limits and "volume_ul" in violation:
+                continue
+            diags.append(
+                Diagnostic(
+                    code="SCHEMA_VIOLATION",
+                    message=f"{inst.id} {op.action}: {violation}",
+                    op_id=op.id,
+                    instrument_id=inst.id,
+                    failure_class=FailureClass.DESIGN_FLAW,
+                    detail={"violation": violation, "action": op.action},
+                )
+            )
+
     # Deck layout sanity for every liquid handler.
     for inst in topo.of_kind(InstrumentKind.LIQUID_HANDLER):
         layout = model.deck_layout.get(inst.id)

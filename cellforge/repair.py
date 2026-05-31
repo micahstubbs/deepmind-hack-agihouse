@@ -42,7 +42,12 @@ def _apply_repairs(
     """Mutate spec/pool to address errors. Returns human-readable repair notes."""
     applied: list[str] = []
     for d in errors:
-        if d.code in ("VOLUME_EXCEEDS_CAPABILITY", "DECK_OVERFLOW"):
+        is_volume_schema = (
+            d.code == "SCHEMA_VIOLATION"
+            and "volume_ul" in d.detail.get("violation", "")
+            and "maximum" in d.detail.get("violation", "")
+        )
+        if d.code in ("VOLUME_EXCEEDS_CAPABILITY", "DECK_OVERFLOW") or is_volume_schema:
             if not _has_kind_model(pool, "Flex"):
                 pool.append(opentrons_flex())
                 applied.append(
