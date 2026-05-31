@@ -136,11 +136,18 @@ mark {
   transform: translate(-50%, -50%);
 }
 .brand-emblem {
-  width: 30px;
+  width: clamp(112px, 12vw, 150px);
   height: auto;
-  aspect-ratio: 540 / 219;
+  aspect-ratio: 560 / 219;
   flex: none;
   display: block;
+  filter: brightness(0) saturate(100%);
+}
+.brand-logo {
+  display: block;
+  width: clamp(112px, 12vw, 150px);
+  aspect-ratio: 680 / 118;
+  height: auto;
   filter: brightness(0) saturate(100%);
 }
 
@@ -393,6 +400,7 @@ ul.points .tag { flex: none; }
 .hero-logo {
   display: block;
   width: 100%;
+  aspect-ratio: 680 / 118;
   height: auto;
   filter: brightness(0) saturate(100%);
 }
@@ -462,7 +470,8 @@ ul.points .tag { flex: none; }
 }
 .emblem-panel img {
   display: block;
-  width: min(100%, 260px);
+  width: min(100%, 300px);
+  aspect-ratio: 560 / 219;
   height: auto;
 }
 .brand-signal-copy {
@@ -828,23 +837,25 @@ ul.points .tag { flex: none; }
 .site-footer {
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: var(--maxw);
-  width: 100%;
-  margin: 0 auto var(--frame);
+  justify-content: center;
+  max-width: none;
+  width: calc(100% - (2 * var(--frame)));
+  margin: 0 var(--frame) var(--frame);
   padding: 26px var(--cardpad);
   background: var(--ink);
-  color: #d7dacb;
-  font-family: var(--mono);
-  font-size: 0.86rem;
-  letter-spacing: 0.02em;
   border-radius: 3px;
 }
-.site-footer .brand-mark { border-color: #d7dacb; }
-.site-footer .brand-mark::before { background: var(--lime); }
-.site-footer .brand-emblem { filter: none; }
-.site-footer span:nth-child(2) { font-weight: 700; color: #fff; }
-.footer-tail { margin-left: auto; color: var(--dark-mute); text-align: right; }
+.footer-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.footer-emblem img {
+  display: block;
+  width: clamp(170px, 22vw, 280px);
+  aspect-ratio: 560 / 219;
+  height: auto;
+}
 
 /* ============================================================
    RESPONSIVE

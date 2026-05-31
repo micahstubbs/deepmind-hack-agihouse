@@ -185,11 +185,13 @@
   .deck-logo{
     display:block;
     width:min(980px, 76%);
+    aspect-ratio:680 / 118;
     height:auto;
     filter:brightness(0) saturate(100%);
   }
   .deck-emblem{
     width:172px;
+    aspect-ratio:680 / 118;
     height:auto;
     filter:brightness(0) saturate(100%);
   }
@@ -247,6 +249,21 @@
     color:var(--dark-mute);
     line-height:1.5;
   }
+  .screenshot-panel{
+    position:relative;
+    overflow:hidden;
+    align-items:stretch;
+    justify-content:stretch;
+    text-align:left;
+    border:1.5px solid var(--dark-line);
+  }
+  .screenshot-panel img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    display:block;
+  }
 
   /* title slide (full gradient, no card) */
   .hero{
@@ -267,7 +284,7 @@
     <div class="slide">
       <div class="mesh"></div>
       <div class="hero">
-        <div class="kicker"><img class="deck-emblem" src="assets/labspine-logo.svg" alt="" aria-hidden="true"><span>// hackathon demo</span><span class="rule"></span><span>autonomous research, from agents to robots</span></div>
+        <div class="kicker"><img class="deck-emblem" src="assets/labspine-logo.svg" alt="" aria-hidden="true"><span>// hackathon demo</span><span class="rule"></span><span>Autonomous research from agent to robots</span></div>
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:-20px;">
           <h1 style="margin:0;"><img class="deck-logo" src="assets/labspine-logo.svg" alt="labspine"></h1>
           <p class="lead" style="margin:48px 0 0; max-width:30ch; color:var(--ink);">Many agents design one lab. The spine keeps their improvements from colliding.</p>
@@ -388,8 +405,8 @@
             </div>
             <p class="mono-label" style="margin:36px 0 0; line-height:1.5; max-width:34ch;">Agent A's cheaper instrument + Agent B's tighter deck → <span class="accent" style="font-weight:700;">cheaper AND tighter</span>, proven by the simulator.</p>
           </div>
-          <div class="panel" style="flex:1.1;">
-            <div class="pl-txt">[ FACULTY VIZ — SPLIT-SCREEN ]<br><br>baseline (strand) ▕ composed (stack)<br>let it run ~15s before talking over it</div>
+          <div class="panel screenshot-panel" style="flex:1.1;">
+            <img src="assets/labspine-app-act1-workspace.png" alt="Local LabSpine Act 1 split-screen swarm demo">
           </div>
         </div>
         <div class="pagenum">05 / 10</div>
@@ -413,8 +430,8 @@
             </div>
             <p class="mono-label" style="margin:34px 0 0; line-height:1.55;">ARTIFACT BUNDLE&nbsp;&nbsp;out/protocol.py · deck diagram · BOM · Diagnostician report</p>
           </div>
-          <div class="panel" style="flex:1;">
-            <div class="pl-txt">[ DIAGNOSTICIAN PANEL ]<br><br>identity trace · robots → LIMS → bio<br>highlight the localized op<br><br><span style="color:var(--lime);">"S003 dropped at step 14"</span></div>
+          <div class="panel screenshot-panel" style="flex:1;">
+            <img src="assets/labspine-app-act2-workspace.png" alt="Local LabSpine Act 2 diagnostician fault trace">
           </div>
         </div>
         <div class="pagenum">06 / 10</div>
