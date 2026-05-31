@@ -192,6 +192,39 @@ main {
   padding: var(--frame);
   padding-top: calc(var(--frame));
 }
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+.section {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: var(--maxw);
+  min-height: max(760px, calc(100svh - (2 * var(--frame))));
+  margin: 0 auto;
+  padding: clamp(72px, 10vh, 118px) var(--cardpad);
+  background: var(--card);
+  border-radius: 3px;
+  box-shadow: 0 34px 90px -34px rgba(18, 40, 15, 0.42),
+              0 2px 0 rgba(255, 255, 255, 0.5) inset;
+}
+.section > .container {
+  max-width: none;
+}
+.section--dark {
+  background: var(--dark);
+  color: #f3f4ec;
+  box-shadow: 0 34px 90px -34px rgba(0, 0, 0, 0.55),
+              0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+.section--lime {
+  background: var(--lime);
+}
+.section--alt {
+  background: rgba(255, 255, 255, 0.92);
+}
 
 .kicker {
   display: flex;
@@ -466,7 +499,16 @@ ul.points .tag { flex: none; }
    BRAND SIGNAL
    ============================================================ */
 .brand-signal {
-  padding: 0 0 clamp(52px, 7vw, 92px);
+  display: flex;
+  align-items: center;
+  min-height: max(640px, calc(100svh - (2 * var(--frame))));
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(72px, 10vh, 118px) var(--cardpad);
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 3px;
+  box-shadow: 0 34px 90px -34px rgba(18, 40, 15, 0.34);
 }
 .brand-signal-inner {
   display: grid;
@@ -998,6 +1040,12 @@ ul.points .tag { flex: none; }
    ============================================================ */
 @media (max-width: 920px) {
   .nav-links { display: none; }
+  .section,
+  .brand-signal {
+    min-height: auto;
+    padding-top: clamp(54px, 8vh, 82px);
+    padding-bottom: clamp(54px, 8vh, 82px);
+  }
   .problem-grid { grid-template-columns: 1fr; gap: 34px; }
   .problem-detail { border-left: 0; padding-left: 0; border-top: 1.5px solid var(--line); padding-top: 30px; }
   .objective-block { grid-template-columns: 1fr; gap: 28px; align-items: start; }
