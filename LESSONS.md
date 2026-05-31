@@ -59,3 +59,23 @@
 **Solution**: Updated the harness to treat Live as successful only when it observes `setupComplete`, receives server messages with nonzero PCM audio bytes, observes `turnComplete`, and closes with code 1000. The successful run streamed 90,240 bytes of PCM audio and returned token usage metadata.
 
 **Prevention**: When adding Live/streaming API probes, log close codes and reasons during debugging, then encode the required protocol milestones as pass criteria in the reusable harness.
+
+## 2026-05-31T02:23 - A "free" parameter coupled to an instrument fork is a coherence trap
+
+**Problem**: The M-102 ELISA fixture encoded the antigen-coat incubation as `60 min @ 4 °C`. It validated, ran end-to-end, and passed every existing test — but it is biologically incoherent: a 4 °C coat needs a 16–24 h hold, not 60 minutes.
+
+**Root Cause**: SOP M-102.3 §6.2.7 forks the coat into two mutually exclusive paths that require *different instruments* — warm (1 h @ 37 °C, shaker-incubator) or cold (16–24 h @ 4–8 °C, cold storage). The encoder treated `duration_min` and `temp_c` as independent free parameters and picked one from each path. The deeper cause: the cell had no policy for *which incubator it owns*, and the duration is a property of that choice, not a free knob. The user named the smell exactly — "it doesn't know which incubator to choose."
+
+**Lesson**: When a source spec offers a fork that is tied to a hardware/resource choice, parameters that look independent are actually coupled. Encoding them as free fields lets a structurally-valid-but-physically-impossible combination slip through. Resolve the instrument choice *first* (here: a single ThermoFisher shaker-incubator → warm path only), then the dependent parameters fall out — and pin the coupling as an invariant.
+
+**Code Issue**:
+```
+// Before (incoherent: cold temp, warm duration)
+{ "id": "incubate_coat", "duration_min": 60, "temp_c": 4 }
+// After (warm path, one incubator runs every bind)
+{ "id": "incubate_coat", "duration_min": 60, "temp_c": 37 }
+```
+
+**Solution**: Added `thermofisher_incubator()` (Cytomat 2C450-Shaker) as the default incubator, switched the coat to the 37 °C warm path, and added two regression tests: the default incubator must be ThermoFisher, and **no `incubate` step may pair a cold temperature (≤15 °C) with a short hold (<600 min)** — a property test over the coherence invariant, not the one symptom.
+
+**Prevention**: When modeling a spec with instrument-dependent forks, make the instrument choice explicit and singular before filling dependent parameters, and write a coherence-invariant test (the valid *combinations*, not just per-field ranges) so an incoherent pairing fails CI even if each field is individually in-range.
