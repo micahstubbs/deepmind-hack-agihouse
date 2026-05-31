@@ -1,5 +1,12 @@
 # AGI House Google DeepMind Build Day - Converged Build Plan
 
+> **⚠️ SUPERSEDED (2026-05-30, issue `jro`).** This plan proposed building
+> **Mechanism Atlas** (Track 3 — a gene/variant mechanism-map app). The project
+> that was actually built is **cellforge** — a lab-automation cell agent — per
+> [`2026-05-30-lab-automation-cell-agent-design.md`](./2026-05-30-lab-automation-cell-agent-design.md).
+> This document is retained for historical context only; it does **not** describe
+> the current codebase. For the live design, see the cellforge design doc above.
+
 ## Decision
 
 Build **Mechanism Atlas** under **Track 3 - AI for Science**.
