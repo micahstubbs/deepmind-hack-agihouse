@@ -45,6 +45,13 @@ manuals. "Equivalent doc for each" = the canonical public version on the NCI por
 this same ELISA SOP. Our PDF is the older **M-102.1**.
 Download: `antibodies.cancer.gov/file/download/characterization_image_sop/f46ca0a1796952c8e92a07cc4d4e9f2a`
 
+> **Version note (verified via OCR of the cached M-102.3 fixture):** M-102.3 **dropped the explicit
+> "D-100" reference**. Where M-102.1 §7.4.5/§8.1.5 says "Perform data reduction according to SOP
+> D-100", M-102.3 instead says generically "Perform data analysis as described in the SOP for data
+> analysis" / "the data analysis spreadsheet" — no SOP number. So the **D-100 citation is specific to
+> the M-102.1 era**. Capturing D-100 (issue `1pe`) is still worthwhile for the M-102.1 worked example,
+> but note it may be superseded by a spreadsheet-based workflow in the current revision.
+
 ---
 
 ## The broader NCI ACL SOP suite (the "M-series" + others)
