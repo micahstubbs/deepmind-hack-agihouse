@@ -7,6 +7,7 @@
 - Zone: `us-west1-b`
 - VM: `labspine-demo-1`
 - Static IP name: `labspine-ai-ip`
+- Static IP: `34.53.53.137`
 - Domain: `labspine.ai`
 
 ## Deploy
