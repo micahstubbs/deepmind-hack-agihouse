@@ -31,6 +31,7 @@ def test_smoke_script_checks_site_health_and_demo():
     assert "/api/health" in smoke
     assert "/api/demo" in smoke
     assert "LabSpine" in smoke
+    assert "| grep -q" not in smoke
 
 
 def test_vm_bootstrap_and_runbook_exist():
