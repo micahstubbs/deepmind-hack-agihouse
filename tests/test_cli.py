@@ -66,3 +66,30 @@ def test_cli_wrong_id_requires_target(tmp_path, capsys):
     rc = main(["--inject-break", "wrong_id:S002", "--out", str(tmp_path)])
     assert rc == 2
     assert "requires a target id" in capsys.readouterr().err
+
+
+def test_cli_shows_schedule_view(tmp_path, capsys):
+    rc = main(["--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Schedule (deadlock-free, resource-aware)" in out
+    assert "makespan:" in out
+    assert "utilization" in out
+    assert "amplify" in out  # an op appears in the timeline
+
+
+def test_cli_hamilton_compiles_vendor2(tmp_path, capsys):
+    rc = main(["--hamilton", "--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Hamilton STAR method" in out
+    assert "VENUS" in out
+    assert (tmp_path / "method_hamilton.txt").exists()
+
+
+def test_cli_hamilton_off_by_default(tmp_path, capsys):
+    rc = main(["--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Hamilton STAR method" not in out
+    assert not (tmp_path / "method_hamilton.txt").exists()

@@ -15,9 +15,11 @@ from pathlib import Path
 from cellforge.artifacts import bom_table, deck_layout_diagram, throughput_summary
 from cellforge.assay import AssaySpec
 from cellforge.catalog import default_cell_instruments
+from cellforge.compilers import compile_hamilton_protocol
 from cellforge.diagnostician import diagnose
 from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
+from cellforge.solver import schedule
 
 _DEFAULT_ASSAY = Path(__file__).resolve().parents[1] / "fixtures" / "assay_pcr_prep.json"
 
@@ -60,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory for the compiled protocol + report")
     parser.add_argument("--opentrons-sim", action="store_true",
                         help="run the real opentrons_simulate backend if installed")
+    parser.add_argument("--hamilton", action="store_true",
+                        help="also compile to a Hamilton STAR method (vendor #2 proof)")
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -118,6 +122,17 @@ def _run(args) -> int:
     print()
     print(throughput_summary(model))
 
+    # Resource-aware, deadlock-free schedule.
+    print(_hr("Schedule (deadlock-free, resource-aware)"))
+    sched = schedule(model)
+    print(f"makespan: {sched.makespan / 60:.1f} min")
+    print("per-instrument utilization:")
+    for inst_id, util in sorted(sched.utilization.items()):
+        print(f"  {inst_id:<14} {util * 100:5.1f}%")
+    print("timeline:")
+    for op_id, so in sorted(sched.ops.items(), key=lambda kv: (kv[1].start, kv[0])):
+        print(f"  {so.start:7.1f}s -> {so.end:7.1f}s  {so.instrument_id:<14} {op_id}")
+
     # Tier 2: the compiled Opentrons protocol.
     print(_hr("Compiled Opentrons protocol (Tier 2)"))
     sim_note = next((d for d in result.diagnostics if d.code.startswith("SIM_")), None)
@@ -128,6 +143,13 @@ def _run(args) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     protocol_path = args.out / "protocol.py"
     protocol_path.write_text(result.protocol_src)
+
+    # Vendor #2: the SAME cell model compiled to a Hamilton STAR method.
+    if args.hamilton:
+        print(_hr("Compiled Hamilton STAR method (vendor #2 — same model, different backend)"))
+        hamilton_src = compile_hamilton_protocol(model)
+        print(hamilton_src)
+        (args.out / "method_hamilton.txt").write_text(hamilton_src)
 
     # 6. Run + Diagnostician.
     print(_hr("Run -> robots -> LIMS -> bioinformatics"))
