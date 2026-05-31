@@ -31,3 +31,16 @@ def test_smoke_script_checks_site_health_and_demo():
     assert "/api/health" in smoke
     assert "/api/demo" in smoke
     assert "LabSpine" in smoke
+
+
+def test_vm_bootstrap_and_runbook_exist():
+    bootstrap = (ROOT / "deploy" / "bootstrap-vm.sh").read_text()
+    service = (ROOT / "deploy" / "labspine.service").read_text()
+    env_example = (ROOT / "deploy" / "labspine.env.example").read_text()
+    runbook = (ROOT / "docs" / "operations" / "labspine-vm-runbook.md").read_text()
+
+    assert "docker-ce" in bootstrap
+    assert "/opt/labspine" in bootstrap
+    assert "docker compose up -d --build" in service
+    assert "GEMINI_MODEL=gemini-2.5-flash" in env_example
+    assert "scripts/smoke-demo.sh https://labspine.ai" in runbook
