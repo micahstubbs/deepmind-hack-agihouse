@@ -971,7 +971,7 @@ ul.points .tag { flex: none; }
   align-items: center;
   gap: 14px;
   max-width: var(--maxw);
-  width: 100%;
+  width: calc(100% - (2 * var(--frame)));
   margin: 0 auto var(--frame);
   padding: 26px var(--cardpad);
   background: var(--ink);
@@ -980,6 +980,12 @@ ul.points .tag { flex: none; }
   font-size: 0.86rem;
   letter-spacing: 0.02em;
   border-radius: 3px;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
 }
 .site-footer .brand-mark { border-color: #d7dacb; }
 .site-footer .brand-mark::before { background: var(--lime); }
