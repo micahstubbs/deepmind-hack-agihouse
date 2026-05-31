@@ -1,0 +1,15 @@
+{
+  "name": "High-volume plate fill (triggers repair)",
+  "labware": [
+    { "id": "buffer", "kind": "reservoir" },
+    { "id": "assay_plate", "kind": "plate" }
+  ],
+  "samples": ["S001", "S002"],
+  "steps": [
+    {
+      "id": "fill_buffer",
+      "action": "transfer",
+      "params": { "volume_ul": 800, "source": "buffer", "dest": "assay_plate", "reagent": "buffer" }
+    }
+  ]
+}

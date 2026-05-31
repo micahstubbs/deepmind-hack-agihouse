@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>labspine — many agents design one lab, the spine composes their wins</title>
+    <meta
+      name="description"
+      content="A swarm of up to 30 AI agents designs real lab-automation workcells in parallel. The spine — one canonical cell model — keeps their improvements from colliding and composes the wins, on an un-gameable real-simulator verifier."
+    >
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      document.documentElement.classList.replace("no-js", "js");
+    </script>
+  </head>
+  <body id="top">
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="labspine home">
+        <img class="brand-logo" src="assets/labspine-logo.svg" alt="labspine">
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#problem">Problem</a>
+        <a href="#idea">Idea</a>
+        <a href="#spine">Spine</a>
+        <a href="#demo">Demo</a>
+        <a href="#architecture">Architecture</a>
+      </nav>
+      <a class="nav-cta" href="deck.html">Open deck</a>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="mesh" aria-hidden="true"></div>
+        <div class="container hero-inner">
+          <div class="hero-kicker">
+            <span class="kx-mark">labspine</span>
+            <span>robot-powered biology</span>
+          </div>
+          <h1 id="hero-title" class="hero-logo-title">
+            <img class="hero-logo" src="assets/labspine-logo.svg" alt="labspine">
+          </h1>
+          <p class="hero-lede">
+            Many agents design one lab. The spine keeps their improvements from
+            colliding.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <a class="button primary" href="#demo">See it diagnose, live</a>
+            <a class="button secondary" href="#spine">How composition works</a>
+            <a class="button secondary" href="deck.html">Open deck</a>
+          </div>
+          <div class="hero-foot">
+            <p class="mono-note">A swarm of AI agents that designs real lab-automation workcells in parallel — and composes its wins.</p>
+            <p class="mono-note mono-note--right">GOOGLE MANAGED AGENTS · GEMINI 3.5 FLASH</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRAND SIGNAL -->
+      <section class="brand-signal" aria-label="labspine emblem">
+        <div class="container brand-signal-inner">
+          <div class="emblem-panel" aria-hidden="true">
+            <img src="assets/labspine-emblem.svg" alt="">
+          </div>
+          <div class="brand-signal-copy">
+            <p class="mono-label">THE SPINE</p>
+            <p class="brand-signal-line">One canonical cell model that lets concurrent agents compose their wins.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="section" id="problem" aria-labelledby="problem-title">
+       <div class="container">
+        <p class="eyebrow"><span class="eyebrow-num">01</span>The problem</p>
+        <div class="problem-grid">
+          <div class="problem-lead">
+            <h2 id="problem-title" class="title">Parallel design stops <span class="accent">paying off.</span></h2>
+            <div class="ink-note">
+              <p>A swarm like this had only ever been evaluated <em>sequentially</em>. Nobody had measured what happens at concurrency.</p>
+            </div>
+          </div>
+          <div class="problem-detail">
+            <p class="body">Add more AI design agents and you'd expect better designs. At <strong>true concurrency</strong>, you get the opposite.</p>
+            <ul class="points">
+              <li><span class="tag tag--red">stranded</span><span>A win built on a champion that already moved on is thrown away.</span></li>
+              <li><span class="tag tag--green">clobbers</span><span>…or it overwrites another agent's win on the way in.</span></li>
+            </ul>
+          </div>
+        </div>
+       </div>
+      </section>
+
+      <!-- IDEA -->
+      <section class="section section--alt" id="idea" aria-labelledby="idea-title">
+       <div class="container">
+        <p class="eyebrow"><span class="eyebrow-num">02</span>The idea</p>
+        <h2 id="idea-title" class="title t-idea">Up to 30 agents design heterogeneous workcells <span class="accent">in parallel.</span></h2>
+        <div class="idea-body">
+          <div class="loop">
+            <p class="mono-label">EACH AGENT RUNS A REAL LOOP</p>
+            <div class="chip-row">
+              <span class="chip">propose</span><span class="arrow">→</span>
+              <span class="chip">solve</span><span class="arrow">→</span>
+              <span class="chip chip--solid">validate · opentrons_simulate</span><span class="arrow">→</span>
+              <span class="chip">repair</span>
+            </div>
+          </div>
+          <div class="objective-block">
+            <div class="objective">
+              <p class="mono-label">CONVERGE ON THE BEST — COMPOSITE OBJECTIVE</p>
+              <div class="objective-bar">
+                <div><strong>Lowest</strong><span>BOM cost</span></div>
+                <div><strong>Highest</strong><span>throughput</span></div>
+                <div><strong>Smallest</strong><span>deck footprint</span></div>
+              </div>
+            </div>
+            <p class="body objective-note">The verifier is a <strong>real simulator</strong> — <span class="accent">nothing to game.</span> A deck either runs or it doesn't.</p>
+          </div>
+        </div>
+       </div>
+      </section>
+
+      <!-- SPINE / THE FIX -->
+      <section class="section" id="spine" aria-labelledby="spine-title">
+       <div class="container">
+        <p class="eyebrow"><span class="eyebrow-num">03</span>The spine</p>
+        <h2 id="spine-title" class="title t-spine">Replay the stale win onto the current champion — then <span class="accent">re-verify.</span></h2>
+
+        <div class="rebase-row">
+          <div class="chip chip--ghost">stale win vs.<br>advanced champion</div>
+          <span class="arrow arrow--center">→</span>
+          <div class="chip">re-apply patch onto<br>current champion</div>
+          <span class="arrow arrow--center">→</span>
+          <div class="chip">re-run solver +<br>opentrons_simulate</div>
+          <span class="arrow arrow--center">→</span>
+          <div class="chip chip--solid chip--promote">promote</div>
+        </div>
+
+        <p class="lead spine-lead">Concurrent improvements <span class="accent">compound</span> instead of colliding.</p>
+
+        <div class="spine-model">
+          <p class="mono-label">ONE CANONICAL CELL MODEL EVERY AGENT READS AND WRITES</p>
+          <div class="model-grid">
+            <article class="model-card">
+              <span class="card-index">01</span>
+              <h3>Topology</h3>
+              <p>Instruments, deck positions, plate hotels, reachable transfer points, transport arms, and physical hand-off edges.</p>
+            </article>
+            <article class="model-card">
+              <span class="card-index">02</span>
+              <h3>Capabilities</h3>
+              <p>Operation ranges, labware support, heads, consumables, throughput, I/O contracts, and vendor-specific limits.</p>
+            </article>
+            <article class="model-card">
+              <span class="card-index">03</span>
+              <h3>Process</h3>
+              <p>The assay as a dependency graph with timing constraints, sample identity, labware lifecycle, and resource needs.</p>
+            </article>
+          </div>
+          <p class="body spine-foot">One spine that every agent reads and writes — that single, shared model is what makes <strong>composition</strong> possible.</p>
+        </div>
+       </div>
+      </section>
+
+      <!-- DEMO — THE DIAGNOSTICIAN -->
+      <section class="section section--dark demo-section" id="demo" aria-labelledby="demo-title">
+       <div class="container">
+        <p class="eyebrow eyebrow--ondark"><span class="eyebrow-num">04</span>The diagnostician<span class="badge-live"><span class="dot"></span>LIVE</span></p>
+        <h2 id="demo-title" class="title t-demo">It doesn't just design — it <span class="accent">diagnoses.</span></h2>
+        <p class="body demo-intro">Labs don't fail in one place. A plate can run correctly, disappear at the hand-off, land under the wrong sample ID, and surface later as bad bioinformatics. labspine follows each sample through the whole chain and localizes the break. <span class="mono-inline">Pick a failure mode →</span></p>
+
+        <div class="demo-shell">
+          <div class="scenario-panel" role="group" aria-label="Failure scenarios">
+            <div class="api-health" id="api-health" aria-live="polite">
+              <span class="health-dot" id="api-health-dot" aria-hidden="true"></span>
+              <strong>Live API</strong>
+              <span id="api-health-copy">Checking connection</span>
+            </div>
+            <button class="scenario-button is-active" data-scenario="silent_drop" type="button" aria-pressed="true">
+              <span class="sb-tag" aria-hidden="true">drop</span>
+              Silent hand-off drop
+            </button>
+            <button class="scenario-button" data-scenario="wrong_id" type="button" aria-pressed="false">
+              <span class="sb-tag" aria-hidden="true">id</span>
+              Wrong sample ID
+            </button>
+            <button class="scenario-button" data-scenario="lims_reject" type="button" aria-pressed="false">
+              <span class="sb-tag" aria-hidden="true">lims</span>
+              LIMS rejection
+            </button>
+            <button class="scenario-button" data-scenario="clean" type="button" aria-pressed="false">
+              <span class="sb-tag" aria-hidden="true">ok</span>
+              Clean run
+            </button>
+          </div>
+          <div class="diagnostic-panel" aria-live="polite">
+            <div class="finding-header">
+              <p class="mono-label">DIAGNOSTICIAN VERDICT</p>
+              <h3 id="finding-title">Localized to hand-off</h3>
+              <p id="finding-copy">
+                Sample S003 completed the cell run but never produced a
+                matching LIMS hand-off event.
+              </p>
+              <p class="demo-status" id="demo-status" aria-live="polite">Ready</p>
+            </div>
+            <div class="sample-thread" id="sample-thread" aria-label="Sample path">
+              <div class="thread-node ok">
+                <strong>Cell</strong>
+                <span>Robot run completed</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>Hand-off</strong>
+                <span>No transfer event</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>LIMS</strong>
+                <span>No accepted record</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>Bioinformatics</strong>
+                <span>Missing downstream input</span>
+              </div>
+            </div>
+            <p class="noscript-note">
+              JavaScript is disabled, so the scenario buttons cannot switch
+              cases. The table below shows the default silent hand-off drop.
+            </p>
+            <div class="trace-table-wrap">
+              <table class="trace-table">
+                <thead>
+                  <tr>
+                    <th>Sample</th>
+                    <th>Cell</th>
+                    <th>Hand-off</th>
+                    <th>LIMS</th>
+                    <th>Bioinformatics</th>
+                    <th>Landed as</th>
+                  </tr>
+                </thead>
+                <tbody id="trace-body">
+                  <tr>
+                    <td><strong>S001</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td>S001</td>
+                  </tr>
+                  <tr>
+                    <td><strong>S002</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td>S002</td>
+                  </tr>
+                  <tr>
+                    <td><strong>S003</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td>-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="live-output-grid">
+              <section class="findings-panel" aria-labelledby="findings-title">
+                <div class="panel-heading">
+                  <p class="mono-label">API FINDINGS</p>
+                  <h4 id="findings-title">Structured failure report</h4>
+                </div>
+                <ul class="finding-list" id="finding-list">
+                  <li>
+                    <strong>HANDOFF_SILENT_DROP</strong>
+                    <span>Waiting for the live diagnostic response.</span>
+                  </li>
+                </ul>
+              </section>
+              <section class="artifact-panel" aria-labelledby="artifact-title">
+                <div class="artifact-toolbar">
+                  <div class="panel-heading">
+                    <p class="mono-label">GENERATED ARTIFACT</p>
+                    <h4 id="artifact-title">Compiler output</h4>
+                  </div>
+                  <div class="artifact-tabs" aria-label="Artifact view">
+                    <button class="artifact-tab is-active" data-artifact="protocol" type="button" aria-pressed="true">Protocol</button>
+                    <button class="artifact-tab" data-artifact="report_markdown" type="button" aria-pressed="false">Report</button>
+                  </div>
+                </div>
+                <pre class="artifact-output" id="artifact-output" tabindex="0"><code>Run a live scenario to view generated artifacts.</code></pre>
+              </section>
+            </div>
+            <p class="mono-label artifact-line">ARTIFACT BUNDLE&nbsp;&nbsp;out/protocol.py · deck diagram · BOM · Diagnostician report</p>
+          </div>
+        </div>
+       </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section class="section section--alt" id="architecture" aria-labelledby="arch-title">
+       <div class="container">
+        <p class="eyebrow"><span class="eyebrow-num">05</span>Architecture<span class="eyebrow-aside">both modes, identical pipeline</span></p>
+        <h2 id="arch-title" class="title t-arch">One pipeline. <span class="accent">Two modes.</span></h2>
+        <div class="arch-diagram">
+          <div class="arch-orchestrator">
+            <div>
+              <div class="arch-name">ORCHESTRATOR</div>
+              <div class="mono-label dim">Gemini 3.5 Flash · control plane + all JSON parsing</div>
+            </div>
+            <div class="mono-label dim arch-modes">modes<br><span class="lime">baseline ▕ composed</span></div>
+          </div>
+          <div class="arch-connect"><span class="arrow">│ dispatch</span><span class="arrow">promote │</span></div>
+          <div class="arch-mid">
+            <div class="arch-box">
+              <div class="arch-name">SWARM</div>
+              <div class="mono-label">30 Managed Agents</div>
+              <div class="mono-label">propose → solve → validate → repair</div>
+            </div>
+            <div class="arch-rel"><span class="mono-label accent">ExperimentResult →<br>objective · feasible</span></div>
+            <div class="arch-box">
+              <div class="arch-name">BLACKBOARD</div>
+              <div class="mono-label">champion cell model · p*</div>
+              <div class="mono-label">event stream → <span class="accent">live viz</span></div>
+            </div>
+          </div>
+          <div class="arch-connect arch-connect--single"><span class="arrow">│ verify · un-gameable</span></div>
+          <div class="arch-verifier">
+            <div class="arch-name">cellforge <span class="mono-label dim">· hardware-free</span></div>
+            <div class="mono-label dim">catalog · solver · opentrons_simulate</div>
+          </div>
+        </div>
+       </div>
+      </section>
+
+      <!-- CONTRIBUTION -->
+      <section class="section section--lime contribution" aria-labelledby="why-title">
+       <div class="container">
+        <p class="eyebrow"><span class="eyebrow-num">06</span>Why it holds up</p>
+        <p id="why-title" class="title t-why">The first <span class="accent">true-concurrency characterization</span> of an agent-design swarm — plus a composition fix that makes parallel design <mark>compound.</mark></p>
+        <p class="body why-sub">On an un-gameable real-simulator verifier, emitting a runnable protocol.</p>
+        <div class="why-points">
+          <div><span class="arrow">→</span><p class="body">Every claim is <strong>measured, not asserted.</strong></p></div>
+          <div><span class="arrow">→</span><p class="body">Worst case is still a real first result.</p></div>
+        </div>
+       </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+     <div class="container footer-inner">
+      <a class="brand" href="#top" aria-label="labspine home">
+        <img class="brand-emblem" src="assets/labspine-emblem.svg" alt="" aria-hidden="true">
+        <span>labspine</span>
+      </a>
+      <span class="footer-tail">many agents design one lab · the spine composes their wins</span>
+     </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

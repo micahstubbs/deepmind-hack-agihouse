@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>labspine — demo deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  deck-stage:not(:defined){visibility:hidden}
+
+  :root{
+    /* palette */
+    --paper:#F3F1EC;
+    --panel:#E7E4DD;
+    --ink:#16130F;
+    --mute:#7A746C;
+    --line:#CFCBC2;
+    --accent:#FF4A0F;
+    --dark:#131210;
+    --dark-mute:#8C857B;
+    --dark-line:#332F29;
+    --red:#E5402A;
+    --green:#2FA36B;
+
+    /* type */
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:"Space Mono",ui-monospace,monospace;
+
+    --type-display:150px;
+    --type-title:78px;
+    --type-subtitle:42px;
+    --type-body:32px;
+    --type-small:26px;
+    --type-label:24px;
+
+    --pad-x:104px;
+    --pad-y:88px;
+    --gap-title:40px;
+    --gap-item:24px;
+  }
+
+  *{box-sizing:border-box;}
+
+  deck-stage section{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    overflow:hidden;
+  }
+
+  .slide{
+    position:absolute;
+    inset:0;
+    padding:var(--pad-y) var(--pad-x);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide.dark{ background:var(--dark); color:#F3F1EC; }
+
+  /* ---- shared atoms ---- */
+  .kicker{
+    font-family:var(--mono);
+    font-size:var(--type-label);
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--mute);
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .dark .kicker{ color:var(--dark-mute); }
+  .kicker .num{ color:var(--accent); }
+  .kicker .rule{ flex:1; height:1px; background:var(--line); }
+  .dark .kicker .rule{ background:var(--dark-line); }
+
+  .pagenum{
+    position:absolute;
+    right:var(--pad-x);
+    bottom:var(--pad-y);
+    font-family:var(--mono);
+    font-size:var(--type-label);
+    letter-spacing:0.08em;
+    color:var(--mute);
+  }
+  .dark .pagenum{ color:var(--dark-mute); }
+
+  .title{
+    font-size:var(--type-title);
+    font-weight:700;
+    line-height:0.98;
+    letter-spacing:-0.022em;
+    text-wrap:balance;
+  }
+  .accent{ color:var(--accent); }
+
+  .lead{
+    font-size:var(--type-subtitle);
+    font-weight:400;
+    line-height:1.12;
+    letter-spacing:-0.01em;
+    max-width:24ch;
+  }
+
+  .body{
+    font-size:var(--type-body);
+    line-height:1.32;
+    letter-spacing:-0.005em;
+  }
+
+  .mono-label{
+    font-family:var(--mono);
+    font-size:var(--type-small);
+    letter-spacing:0.04em;
+    color:var(--mute);
+  }
+  .deck-logo{
+    display:block;
+    width:min(980px, 76%);
+    height:auto;
+    filter:brightness(0) saturate(100%);
+  }
+  .deck-emblem{
+    width:172px;
+    height:auto;
+    filter:brightness(0) saturate(100%);
+  }
+  .dark .mono-label{ color:var(--dark-mute); }
+
+  /* mono pipeline chips */
+  .chip{
+    font-family:var(--mono);
+    font-size:var(--type-small);
+    font-weight:700;
+    letter-spacing:0.02em;
+    padding:16px 26px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    white-space:nowrap;
+  }
+  .dark .chip{ border-color:#F3F1EC; }
+  .arrow{
+    font-family:var(--mono);
+    font-size:var(--type-small);
+    color:var(--accent);
+    font-weight:700;
+  }
+
+  /* numbered list */
+  ul.points{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-item); }
+  ul.points li{ display:flex; gap:24px; align-items:baseline; }
+  ul.points li .mk{ font-family:var(--mono); font-size:var(--type-small); color:var(--accent); flex:none; }
+
+  .badge-live{
+    font-family:var(--mono);
+    font-size:var(--type-label);
+    font-weight:700;
+    letter-spacing:0.16em;
+    color:var(--paper);
+    background:var(--accent);
+    padding:9px 18px 8px;
+    display:inline-flex;
+    align-items:center;
+    gap:11px;
+  }
+  .badge-live .dot{ width:11px; height:11px; border-radius:50%; background:var(--paper); }
+
+  /* striped image placeholder */
+  .placeholder{
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 11px),
+      var(--dark);
+    border:1.5px solid var(--dark-line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .placeholder .pl-txt{
+    font-family:var(--mono);
+    font-size:var(--type-small);
+    letter-spacing:0.06em;
+    color:var(--dark-mute);
+    line-height:1.5;
+  }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- 1 · TITLE -->
+  <section data-label="Title">
+    <div class="slide">
+      <div class="kicker"><img class="deck-emblem" src="assets/labspine-logo.svg" alt="" aria-hidden="true"><span>// hackathon demo</span><span class="rule"></span><span>autonomous research, from agents to robots</span></div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:-20px;">
+        <h1 style="margin:0;"><img class="deck-logo" src="assets/labspine-logo.svg" alt="labspine"></h1>
+        <p class="lead" style="margin:48px 0 0; max-width:30ch;">Many agents design one lab. The spine keeps their improvements from <span class="accent">colliding</span>.</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div class="mono-label">A swarm of AI agents that designs real lab-automation<br>workcells in parallel — and composes its wins.</div>
+        <div class="mono-label" style="text-align:right;">GOOGLE MANAGED AGENTS<br>GEMINI 3.5 FLASH</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · THE PROBLEM -->
+  <section data-label="The problem">
+    <div class="slide">
+      <div class="kicker"><span class="num">01</span><span>The problem</span><span class="rule"></span></div>
+      <div style="flex:1; display:flex; gap:90px; align-items:center;">
+        <div style="flex:1.1;">
+          <h2 class="title" style="max-width:15ch;">Parallel design stops <span class="accent">paying off.</span></h2>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:34px; border-left:1.5px solid var(--line); padding-left:54px;">
+          <p class="body" style="margin:0;">Add more AI design agents and you'd expect better designs. At <strong>true concurrency</strong>, you get the opposite.</p>
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="body" style="display:flex; gap:20px;"><span class="mono-label" style="color:var(--accent); flex:none;">STRANDED</span><span>A win built on a champion that already moved on is thrown away.</span></div>
+            <div class="body" style="display:flex; gap:20px;"><span class="mono-label" style="color:var(--accent); flex:none;">CLOBBERS</span><span>…or it overwrites another agent's win on the way in.</span></div>
+          </div>
+          <p class="mono-label" style="margin:8px 0 0; line-height:1.5;">A swarm like this had only ever been evaluated <em>sequentially</em>. Nobody had measured what happens at concurrency.</p>
+        </div>
+      </div>
+      <div class="pagenum">02 / 10</div>
+    </div>
+  </section>
+
+  <!-- 3 · THE IDEA -->
+  <section data-label="The idea">
+    <div class="slide">
+      <div class="kicker"><span class="num">02</span><span>The idea</span><span class="rule"></span><span>labspine</span></div>
+      <div style="margin-top:46px;">
+        <h2 class="title" style="max-width:20ch;">Up to 30 agents design heterogeneous workcells <span class="accent">in parallel.</span></h2>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:54px;">
+        <div>
+          <div class="mono-label" style="margin-bottom:20px;">EACH AGENT RUNS A REAL LOOP</div>
+          <div style="display:flex; align-items:center; gap:18px;">
+            <span class="chip">propose</span><span class="arrow">→</span>
+            <span class="chip">solve</span><span class="arrow">→</span>
+            <span class="chip">validate · opentrons_simulate</span><span class="arrow">→</span>
+            <span class="chip">repair</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:64px;">
+          <div style="flex:1;">
+            <div class="mono-label" style="margin-bottom:16px;">CONVERGE ON THE BEST — COMPOSITE OBJECTIVE</div>
+            <div style="display:flex; gap:0; border:1.5px solid var(--ink);">
+              <div style="flex:1; padding:24px 28px; border-right:1.5px solid var(--ink);"><div class="body" style="font-weight:700;">Lowest</div><div class="body">BOM cost</div></div>
+              <div style="flex:1; padding:24px 28px; border-right:1.5px solid var(--ink);"><div class="body" style="font-weight:700;">Highest</div><div class="body">throughput</div></div>
+              <div style="flex:1; padding:24px 28px;"><div class="body" style="font-weight:700;">Smallest</div><div class="body">deck footprint</div></div>
+            </div>
+          </div>
+          <div style="flex:0.85; display:flex; flex-direction:column; justify-content:flex-end;">
+            <p class="body" style="margin:0;">The verifier is a <strong>real simulator</strong> — <span class="accent">nothing to game.</span> A deck either runs or it doesn't.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pagenum">03 / 10</div>
+    </div>
+  </section>
+
+  <!-- 4 · THE FIX -->
+  <section data-label="The fix">
+    <div class="slide">
+      <div class="kicker"><span class="num">03</span><span>The fix</span><span class="rule"></span><span>rebase / compose</span></div>
+      <div style="margin-top:46px;">
+        <h2 class="title" style="max-width:18ch;">Replay the stale win onto the current champion — then <span class="accent">re-verify.</span></h2>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:46px;">
+        <div style="display:flex; align-items:stretch; gap:16px;">
+          <div class="chip" style="border-color:var(--mute); color:var(--mute); font-size:22px; padding:15px 22px;">stale win vs.<br>advanced champion</div>
+          <span class="arrow" style="display:flex; align-items:center;">→</span>
+          <div class="chip" style="font-size:22px; padding:15px 22px;">re-apply patch onto<br>current champion</div>
+          <span class="arrow" style="display:flex; align-items:center;">→</span>
+          <div class="chip" style="font-size:22px; padding:15px 22px;">re-run solver +<br>opentrons_simulate</div>
+          <span class="arrow" style="display:flex; align-items:center;">→</span>
+          <div class="chip" style="border-color:var(--accent); color:var(--accent); font-size:22px; padding:15px 22px; display:flex; align-items:center;">promote</div>
+        </div>
+        <div style="display:flex; gap:64px; align-items:flex-end;">
+          <p class="lead" style="margin:0; flex:1.2;">Concurrent improvements <span class="accent">compound</span> instead of colliding.</p>
+          <p class="body" style="margin:0; flex:1; border-left:1.5px solid var(--line); padding-left:44px;">One canonical cell model that every agent reads and writes — the <strong>spine</strong> — is what makes composition possible.</p>
+        </div>
+      </div>
+      <div class="pagenum">04 / 10</div>
+    </div>
+  </section>
+
+  <!-- 5 · ACT 1 — MONEY SHOT (LIVE) -->
+  <section data-label="Act 1 — money shot">
+    <div class="slide dark">
+      <div class="kicker"><span class="num" style="color:var(--accent);">04</span><span>Act 1 — the money shot</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
+      <div style="display:flex; gap:48px; flex:1; margin-top:38px;">
+        <div style="flex:0.9; display:flex; flex-direction:column; justify-content:center;">
+          <h2 class="title" style="font-size:64px;">Same seed.<br>30 agents.<br>Split-screen.</h2>
+          <div style="margin-top:44px; display:flex; flex-direction:column; gap:22px;">
+            <div style="display:flex; gap:28px; align-items:baseline;"><span class="mono-label" style="color:var(--red); flex:none; width:150px;">BASELINE</span><span class="body" style="color:#F3F1EC;">Stale-base winners <span style="color:var(--red);">strand in red.</span> Work thrown away.</span></div>
+            <div style="display:flex; gap:28px; align-items:baseline;"><span class="mono-label" style="color:var(--green); flex:none; width:150px;">COMPOSED</span><span class="body" style="color:#F3F1EC;">The same winners <span style="color:var(--green);">rebase, re-verify, and stack.</span></span></div>
+          </div>
+          <p class="mono-label" style="margin:40px 0 0; color:#F3F1EC; line-height:1.5; max-width:34ch;">Agent A's cheaper instrument + Agent B's tighter deck → <span class="accent">cheaper AND tighter</span>, proven by the simulator.</p>
+        </div>
+        <div class="placeholder" style="flex:1.1; border-radius:2px;">
+          <div class="pl-txt">[ FACULTY VIZ — SPLIT-SCREEN ]<br><br>baseline (strand) ▕ composed (stack)<br>let it run ~15s before talking over it</div>
+        </div>
+      </div>
+      <div class="pagenum">05 / 10</div>
+    </div>
+  </section>
+
+  <!-- 6 · ACT 2 — DIAGNOSTICIAN (LIVE) -->
+  <section data-label="Act 2 — the Diagnostician">
+    <div class="slide dark">
+      <div class="kicker"><span class="num" style="color:var(--accent);">05</span><span>Act 2 — the Diagnostician</span><span class="rule"></span><span class="badge-live"><span class="dot"></span>LIVE</span></div>
+      <div style="display:flex; gap:48px; flex:1; margin-top:38px;">
+        <div style="flex:0.95; display:flex; flex-direction:column; justify-content:center;">
+          <h2 class="title" style="font-size:60px; max-width:14ch;">It doesn't just design — it <span class="accent">diagnoses.</span></h2>
+          <div style="margin-top:40px; display:flex; flex-direction:column; gap:18px;">
+            <div class="body" style="color:#F3F1EC; display:flex; gap:18px;"><span class="arrow" style="flex:none;">→</span><span>Run the champion, inject a break: <span style="font-family:var(--mono); font-size:var(--type-small);">silent_drop · wrong_id · lims_reject</span></span></div>
+            <div class="body" style="color:#F3F1EC; display:flex; gap:18px;"><span class="arrow" style="flex:none;">→</span><span>Trace each sample's identity across robots → LIMS → bioinformatics</span></div>
+            <div class="body" style="color:#F3F1EC; display:flex; gap:18px;"><span class="arrow" style="flex:none;">→</span><span>Localize the break to the <span class="accent">exact op / instrument</span> — a structured diagnosis, not a stack trace</span></div>
+          </div>
+          <p class="mono-label" style="margin:38px 0 0; color:#F3F1EC; line-height:1.55;">ARTIFACT BUNDLE&nbsp;&nbsp;out/protocol.py · deck diagram · BOM · Diagnostician report</p>
+        </div>
+        <div class="placeholder" style="flex:1; border-radius:2px;">
+          <div class="pl-txt">[ DIAGNOSTICIAN PANEL ]<br><br>identity trace · robots → LIMS → bio<br>highlight the localized op<br><br><span style="color:var(--accent);">"S003 dropped at step 14"</span></div>
+        </div>
+      </div>
+      <div class="pagenum">06 / 10</div>
+    </div>
+  </section>
+
+  <!-- 7 · ARCHITECTURE -->
+  <section data-label="Architecture">
+    <div class="slide">
+      <div class="kicker"><span class="num">06</span><span>Architecture</span><span class="rule"></span><span>both modes, identical pipeline</span></div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0; margin-top:24px;">
+        <!-- orchestrator -->
+        <div style="border:2px solid var(--ink); padding:24px 32px; display:flex; justify-content:space-between; align-items:center;">
+          <div><div class="body" style="font-weight:700; line-height:1.1;">ORCHESTRATOR</div><div class="mono-label">Gemini 3.5 Flash · control plane + all JSON parsing</div></div>
+          <div class="mono-label" style="text-align:right;">modes<br><span style="color:var(--accent);">baseline ▕ composed</span></div>
+        </div>
+        <div style="height:30px; display:flex; justify-content:space-between; padding:0 18%;"><span class="arrow">│ dispatch</span><span class="arrow">promote │</span></div>
+        <div style="display:flex; gap:40px; align-items:stretch;">
+          <div style="flex:1; border:2px solid var(--ink); padding:24px 32px;">
+            <div class="body" style="font-weight:700; line-height:1.1;">SWARM</div>
+            <div class="mono-label" style="margin-top:6px;">30 Managed Agents</div>
+            <div class="mono-label">propose → solve → validate → repair</div>
+          </div>
+          <div style="flex:none; display:flex; align-items:center;"><span class="mono-label" style="color:var(--accent);">ExperimentResult →<br>objective · feasible</span></div>
+          <div style="flex:1; border:2px solid var(--ink); padding:24px 32px;">
+            <div class="body" style="font-weight:700; line-height:1.1;">BLACKBOARD</div>
+            <div class="mono-label" style="margin-top:6px;">champion cell model · p*</div>
+            <div class="mono-label">event stream → <span style="color:var(--accent);">Faculty viz</span></div>
+          </div>
+        </div>
+        <div style="height:30px; display:flex; padding-left:9%;"><span class="arrow">│ verify · un-gameable</span></div>
+        <div style="border:2px solid var(--accent); padding:24px 32px; width:53%;">
+          <div class="body" style="font-weight:700; line-height:1.1;">cellforge <span class="mono-label" style="color:var(--mute);">· hardware-free</span></div>
+          <div class="mono-label" style="margin-top:6px;">catalog · solver · opentrons_simulate</div>
+        </div>
+      </div>
+      <div class="pagenum">07 / 10</div>
+    </div>
+  </section>
+
+  <!-- 8 · THE STACK -->
+  <section data-label="The stack">
+    <div class="slide">
+      <div class="kicker"><span class="num">07</span><span>The stack</span><span class="rule"></span><span>load-bearing, not decorative</span></div>
+      <div style="margin-top:42px;">
+        <h2 class="title" style="font-size:60px; max-width:22ch;">Every piece is doing real work.</h2>
+      </div>
+      <div style="flex:1; display:flex; gap:0; margin-top:48px; border-top:1.5px solid var(--line);">
+        <div style="flex:1; padding:42px 40px 0 0; border-right:1.5px solid var(--line);">
+          <div class="mono-label" style="color:var(--accent);">01</div>
+          <div class="body" style="font-weight:700; margin:18px 0 14px; font-size:34px;">Google Managed Agents</div>
+          <p class="body" style="margin:0;">30 isolated Linux sandboxes. <span class="mono-label">Interactions API 2026-05-20.</span> No fn-calling inside — that constraint is <em>why</em> the orchestrator exists.</p>
+        </div>
+        <div style="flex:1; padding:42px 40px 0; border-right:1.5px solid var(--line);">
+          <div class="mono-label" style="color:var(--accent);">02</div>
+          <div class="body" style="font-weight:700; margin:18px 0 14px; font-size:34px;">Gemini 3.5 Flash</div>
+          <p class="body" style="margin:0;">Cheap proposers <strong>and</strong> the control plane parsing every agent's stdout. A stronger model only for hard repairs.</p>
+        </div>
+        <div style="flex:1; padding:42px 0 0 40px;">
+          <div class="mono-label" style="color:var(--accent);">03</div>
+          <div class="body" style="font-weight:700; margin:18px 0 14px; font-size:34px;">cellforge</div>
+          <p class="body" style="margin:0;">Real, hardware-free Python: catalog + solver + <span class="mono-label">opentrons_simulate</span> — the un-gameable verifier. Anti-gaming is free.</p>
+        </div>
+      </div>
+      <div class="pagenum">08 / 10</div>
+    </div>
+  </section>
+
+  <!-- 9 · WHY IT HOLDS UP -->
+  <section data-label="Why it holds up">
+    <div class="slide">
+      <div class="kicker"><span class="num">08</span><span>Why it holds up</span><span class="rule"></span><span>the contribution</span></div>
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+        <p style="font-size:58px; font-weight:700; line-height:1.08; letter-spacing:-0.02em; margin:0; max-width:26ch; text-wrap:balance;">The first <span class="accent">true-concurrency characterization</span> of an agent-design swarm — plus a composition fix that makes parallel design <span class="accent">compound.</span></p>
+        <p class="body" style="margin:36px 0 0; max-width:46ch; color:var(--mute);">On an un-gameable real-simulator verifier, emitting a runnable protocol.</p>
+      </div>
+      <div style="display:flex; gap:64px; border-top:1.5px solid var(--line); padding-top:36px;">
+        <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Every claim is <strong>measured, not asserted.</strong></p></div>
+        <div style="flex:1; display:flex; gap:20px; align-items:baseline;"><span class="arrow">→</span><p class="body" style="margin:0;">Worst case is still a real first result.</p></div>
+      </div>
+      <div class="pagenum">09 / 10</div>
+    </div>
+  </section>
+
+  <!-- 10 · EMBLEM CLOSE -->
+  <section data-label="labspine emblem">
+    <div class="slide dark" style="align-items:center; justify-content:center; text-align:center;">
+      <img src="assets/labspine-emblem.svg" alt="labspine emblem" style="width:520px; max-width:64%; height:auto;">
+      <div class="pagenum">10 / 10</div>
+    </div>
+  </section>
+
+</deck-stage>
+<script src="deck-stage.js"></script>
+
+<div id="tweaks-root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "accent": "#FF4A0F",
+    "paper": [
+      "#F2F2F1",
+      "#E6E6E4",
+      "#141414"
+    ]
+  }/*EDITMODE-END*/;
+
+  function LabspineTweaks() {
+    const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+    React.useEffect(() => {
+      const r = document.documentElement.style;
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--paper', t.paper[0]);
+      r.setProperty('--panel', t.paper[1]);
+      r.setProperty('--ink', t.paper[2]);
+    }, [t]);
+    return (
+      <TweaksPanel>
+        <TweakSection label="Accent" />
+        <TweakColor label="Accent color" value={t.accent}
+          options={['#FF4A0F', '#2A6FDB', '#1F8A5B', '#E11D48']}
+          onChange={(v) => setTweak('accent', v)} />
+        <TweakSection label="Paper" />
+        <TweakColor label="Background tone" value={t.paper}
+          options={[['#F3F1EC', '#E7E4DD', '#16130F'], ['#F2F2F1', '#E6E6E4', '#141414'], ['#F4F0EA', '#E9E2D6', '#1A1510']]}
+          onChange={(v) => setTweak('paper', v)} />
+      </TweaksPanel>
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('tweaks-root')).render(<LabspineTweaks />);
+</script>
+</body>
+</html>

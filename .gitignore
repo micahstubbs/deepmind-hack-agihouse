@@ -1,0 +1,25 @@
+.env
+.beads/
+.DS_Store
+node_modules
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+out/
+
+# Vendored external libraries (Science Skills GA)
+vendor/
+
+# Science Skills raw provenance (regenerable via scripts/record_assay_context.py)
+fixtures/science-skills/*/raw/
+
+# Local Claude/Codex session files
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# Playwright MCP snapshot artifacts
+.playwright-mcp/
