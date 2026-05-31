@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   Zap, Cpu, GitBranch, RefreshCw, AlertTriangle, ShieldCheck, 
   Play, Pause, RotateCcw, LayoutGrid, Terminal, CheckCircle2, 
-  XCircle, Sparkles, Download, Layers, Beaker, ArrowRight,
+  XCircle, Sparkles, Download, Beaker, ArrowRight,
   HardDrive, Thermometer, FileText, ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -552,7 +552,7 @@ export default function App() {
         {baselineHistory.length > 1 && (
           <polyline
             fill="none"
-            stroke="#ef4444"
+            stroke="#8f9180"
             strokeWidth="2"
             points={basePoints}
             className="transition-all duration-300"
@@ -583,7 +583,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none antialiased selection:bg-indigo-500/30 selection:text-white">
+    <div className="labspine-app min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none antialiased selection:bg-indigo-500/30 selection:text-white">
+      <div className="labspine-mesh" aria-hidden="true" />
       {/* Upper Status Ribbon */}
       <div className="bg-slate-900 border-b border-slate-800 text-xs py-1 px-4 flex justify-between items-center text-slate-400 font-mono">
         <div className="flex items-center gap-2">
@@ -591,7 +592,7 @@ export default function App() {
           <span>SYSTEM ACTIVE_RELAX: cellforge v3.0 core online</span>
         </div>
         <div className="flex items-center gap-4">
-          <span>PORT: 3000 (Vite Intercept)</span>
+          <span>PORT: 8080 (Vite Intercept)</span>
           <span>INTERACTIONS CLIENT REV: 2026-05-20</span>
         </div>
       </div>
@@ -600,13 +601,8 @@ export default function App() {
       <header className="bg-slate-950 border-b border-slate-800/80 p-5 shrink-0">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-indigo-500/10 rounded border border-indigo-500/20 text-indigo-400">
-                <Layers className="h-6 w-6 animate-pulse" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-white font-mono bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-indigo-300">
-                LabSpine
-              </h1>
+            <div className="labspine-header-logo">
+              <img src="/labspine-logo.svg" alt="LabSpine" />
             </div>
             <p className="text-sm text-slate-400 mt-1 max-w-xl">
               Parallel AI Swarm Co-Design for heterogeneous robotic workcells. Rebases concurrent winner patches to compound optimizations instead of clobbering.
@@ -697,7 +693,7 @@ export default function App() {
               {composedChampion.footprint} <span className="text-xs text-slate-400">m²</span>
             </p>
             <p className="text-[10px] text-cyan-400 mt-1 font-mono">
-              Saved: {stats.footprintSavings > 0 ? `${stats.footprintSavings}m²` : "Compact limit"}
+              Saved: {stats.footprintSavings > 0 ? `${stats.footprintSavings.toFixed(2)}m²` : "Compact limit"}
             </p>
           </div>
 
@@ -860,7 +856,7 @@ export default function App() {
                         key={agent.id}
                         className={`p-2 rounded border flex flex-col justify-between h-14 relative overflow-hidden transition-all duration-300 ${
                           agent.status === "stranded" 
-                            ? "border-rose-500/50 bg-rose-950/20 text-rose-300 shadow-[0_0_10px_rgba(239,68,68,0.15)]" 
+                            ? "border-rose-500/50 bg-rose-950/20 text-rose-300 shadow-[0_0_10px_rgba(143,145,128,0.15)]" 
                             : agent.status === "complete"
                             ? "border-emerald-500/40 bg-emerald-950/10 text-emerald-300"
                             : agent.status === "validating"
@@ -1460,9 +1456,8 @@ export default function App() {
         </div>
       </main>
 
-      {/* Visual footer */}
-      <footer className="bg-slate-950 border-t border-slate-800 p-4 shrink-0 text-center text-xs text-slate-500 font-mono">
-        LabSpine Code Engine — Converging Parallel Swarm AutoScientists efficiently on the shared substrate.
+      <footer className="labspine-footer" aria-label="LabSpine footer">
+        <img src="/labspine-emblem.svg" alt="LabSpine" />
       </footer>
     </div>
   );

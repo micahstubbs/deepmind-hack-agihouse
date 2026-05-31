@@ -1,1 +1,414 @@
 @import "tailwindcss";
+
+:root {
+  --lab-mbase: #c4e651;
+  --lab-m1: #1f8f5a;
+  --lab-m2: #8fd14f;
+  --lab-m3: #e7e84a;
+  --lab-m4: #a9e24a;
+  --lab-m5: #3fae8a;
+  --lab-card: #ffffff;
+  --lab-ink: #15160f;
+  --lab-muted: #6e7064;
+  --lab-line: #e2e2dc;
+  --lab-accent: #1f7a45;
+  --lab-lime: #c8f24a;
+  --lab-dark: #16170f;
+  --lab-dark-2: #202216;
+  --lab-dark-muted: #8f9180;
+  --lab-dark-line: #34362b;
+  --lab-red: #8f9180;
+  --lab-green: #1f8f5a;
+  --lab-sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lab-mono: "DM Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--lab-mbase);
+  color: var(--lab-ink);
+  font-family: var(--lab-sans);
+}
+
+.labspine-app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: transparent !important;
+  color: var(--lab-ink) !important;
+  font-family: var(--lab-sans) !important;
+  letter-spacing: 0;
+}
+
+.labspine-app * {
+  border-color: rgba(21, 22, 15, 0.14);
+}
+
+.labspine-app .font-mono {
+  font-family: var(--lab-mono) !important;
+}
+
+.labspine-mesh {
+  position: fixed;
+  inset: -30%;
+  z-index: -1;
+  filter: blur(70px) saturate(1.05);
+  background:
+    radial-gradient(38% 38% at 18% 22%, var(--lab-m1) 0%, transparent 60%),
+    radial-gradient(44% 44% at 78% 16%, var(--lab-m2) 0%, transparent 60%),
+    radial-gradient(50% 50% at 84% 70%, var(--lab-m3) 0%, transparent 60%),
+    radial-gradient(46% 46% at 22% 82%, var(--lab-m4) 0%, transparent 60%),
+    radial-gradient(42% 42% at 52% 50%, var(--lab-m5) 0%, transparent 58%);
+  animation: labspine-meshmove 24s ease-in-out infinite;
+}
+
+@keyframes labspine-meshmove {
+  0%, 100% { transform: translate(-3%, -2%) scale(1.12) rotate(0deg); }
+  33% { transform: translate(3%, 2%) scale(1.22) rotate(4deg); }
+  66% { transform: translate(-2%, 3%) scale(1.15) rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labspine-mesh {
+    animation: none;
+  }
+}
+
+.labspine-app > .bg-slate-900:first-of-type {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border-color: rgba(21, 22, 15, 0.16) !important;
+  color: #243016 !important;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+
+.labspine-app > header {
+  margin: clamp(14px, 2.6vw, 38px);
+  margin-bottom: 0;
+  padding: clamp(24px, 3.8vw, 46px) !important;
+  background: var(--lab-card) !important;
+  border: 0 !important;
+  border-radius: 3px;
+  box-shadow:
+    0 34px 90px -34px rgba(18, 40, 15, 0.42),
+    0 2px 0 rgba(255, 255, 255, 0.5) inset;
+}
+
+.labspine-app > header h1 {
+  color: var(--lab-ink) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--lab-mono) !important;
+  font-size: clamp(2.2rem, 4.8vw, 4.8rem) !important;
+  line-height: 0.95;
+  letter-spacing: -0.022em;
+}
+
+.labspine-header-logo {
+  display: flex;
+  align-items: center;
+  height: clamp(34px, 5vw, 58px);
+}
+
+.labspine-header-logo img {
+  display: block;
+  width: clamp(198px, 28vw, 334px);
+  max-width: 100%;
+  aspect-ratio: 680 / 118;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.labspine-app > header p {
+  max-width: 62ch;
+  color: var(--lab-muted) !important;
+  font-size: clamp(1rem, 1.35vw, 1.2rem) !important;
+  line-height: 1.36;
+}
+
+.labspine-app > header .bg-indigo-500\/10 {
+  background: var(--lab-lime) !important;
+  color: var(--lab-ink) !important;
+  border-color: var(--lab-ink) !important;
+  border-radius: 2px !important;
+}
+
+.labspine-app > section,
+.labspine-app > div:nth-of-type(3),
+.labspine-app main {
+  margin-left: clamp(14px, 2.6vw, 38px);
+  margin-right: clamp(14px, 2.6vw, 38px);
+}
+
+.labspine-app > section {
+  margin-top: clamp(14px, 2.6vw, 38px);
+  padding: clamp(18px, 2.2vw, 30px) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 0 !important;
+  border-radius: 3px;
+  box-shadow: 0 28px 72px -38px rgba(18, 40, 15, 0.42);
+}
+
+.labspine-app > div:nth-of-type(3) {
+  margin-top: clamp(14px, 2.6vw, 38px);
+  background: var(--lab-dark) !important;
+  border: 0 !important;
+  border-radius: 3px 3px 0 0;
+  color: #f3f4ec !important;
+}
+
+.labspine-app main {
+  margin-bottom: clamp(14px, 2.6vw, 38px);
+  padding: clamp(16px, 2vw, 28px) !important;
+  background: var(--lab-dark) !important;
+  border-radius: 0 0 3px 3px;
+}
+
+.labspine-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 clamp(14px, 2.6vw, 38px) clamp(14px, 2.6vw, 38px);
+  padding: clamp(22px, 3vw, 34px);
+  background: var(--lab-dark);
+  border-radius: 3px;
+}
+
+.labspine-footer img {
+  display: block;
+  width: clamp(170px, 22vw, 280px);
+  aspect-ratio: 560 / 219;
+  height: auto;
+}
+
+.labspine-app .max-w-7xl {
+  max-width: 1240px;
+}
+
+.labspine-app button {
+  border-radius: 2px !important;
+  letter-spacing: 0;
+}
+
+.labspine-app input[type="range"] {
+  accent-color: var(--lab-accent);
+}
+
+.labspine-app .rounded-xl,
+.labspine-app .rounded-2xl,
+.labspine-app .rounded-lg {
+  border-radius: 3px !important;
+}
+
+.labspine-app .bg-slate-950,
+.labspine-app .bg-slate-900,
+.labspine-app .bg-slate-900\/80,
+.labspine-app .bg-slate-900\/60,
+.labspine-app .bg-slate-900\/50,
+.labspine-app .bg-slate-900\/40,
+.labspine-app .bg-slate-800,
+.labspine-app .bg-slate-800\/80,
+.labspine-app .bg-slate-800\/60 {
+  background-color: var(--lab-dark) !important;
+}
+
+.labspine-app main .bg-slate-900,
+.labspine-app main .bg-slate-900\/80,
+.labspine-app main .bg-slate-900\/60,
+.labspine-app main .bg-slate-900\/50,
+.labspine-app main .bg-slate-900\/40 {
+  background-color: var(--lab-dark-2) !important;
+}
+
+.labspine-app main .bg-slate-950,
+.labspine-app main .bg-slate-800,
+.labspine-app main .bg-slate-800\/80,
+.labspine-app main .bg-slate-800\/60 {
+  background-color: var(--lab-dark) !important;
+}
+
+.labspine-app .border-slate-800,
+.labspine-app .border-slate-800\/80,
+.labspine-app .border-slate-800\/60,
+.labspine-app .border-slate-850,
+.labspine-app .border-slate-750 {
+  border-color: var(--lab-dark-line) !important;
+}
+
+.labspine-app .text-white,
+.labspine-app .text-slate-100,
+.labspine-app .text-slate-200,
+.labspine-app .text-slate-300 {
+  color: #f3f4ec !important;
+}
+
+.labspine-app .text-slate-400,
+.labspine-app .text-slate-500,
+.labspine-app .text-slate-600 {
+  color: var(--lab-dark-muted) !important;
+}
+
+.labspine-app > section .bg-slate-900,
+.labspine-app > section .bg-slate-900\/80,
+.labspine-app > section .bg-slate-950 {
+  background: var(--lab-card) !important;
+  border-color: var(--lab-line) !important;
+  color: var(--lab-ink) !important;
+  box-shadow: none !important;
+}
+
+.labspine-app > section .text-white,
+.labspine-app > section .text-slate-100,
+.labspine-app > section .text-slate-200,
+.labspine-app > section .text-slate-300 {
+  color: var(--lab-ink) !important;
+}
+
+.labspine-app > section .text-slate-400,
+.labspine-app > section .text-slate-500 {
+  color: var(--lab-muted) !important;
+}
+
+.labspine-app .text-indigo-300,
+.labspine-app .text-indigo-400,
+.labspine-app .text-purple-300,
+.labspine-app .text-purple-400,
+.labspine-app .text-cyan-400,
+.labspine-app .text-emerald-400 {
+  color: var(--lab-lime) !important;
+}
+
+.labspine-app > section .text-indigo-300,
+.labspine-app > section .text-indigo-400,
+.labspine-app > section .text-purple-300,
+.labspine-app > section .text-purple-400,
+.labspine-app > section .text-cyan-400,
+.labspine-app > section .text-emerald-400 {
+  color: var(--lab-accent) !important;
+}
+
+.labspine-app .text-rose-400,
+.labspine-app .text-rose-300,
+.labspine-app .text-rose-500 {
+  color: var(--lab-dark-muted) !important;
+}
+
+.labspine-app .text-amber-300,
+.labspine-app .text-amber-400 {
+  color: #e7e84a !important;
+}
+
+.labspine-app .bg-indigo-600,
+.labspine-app .bg-purple-600,
+.labspine-app .bg-emerald-600,
+.labspine-app .bg-gradient-to-r {
+  background: var(--lab-accent) !important;
+  color: #fff !important;
+}
+
+.labspine-app .bg-indigo-500\/5,
+.labspine-app .bg-indigo-500\/10,
+.labspine-app .bg-indigo-950,
+.labspine-app .bg-indigo-950\/10,
+.labspine-app .bg-indigo-950\/25,
+.labspine-app .bg-indigo-950\/30,
+.labspine-app .bg-indigo-950\/40,
+.labspine-app .bg-purple-950,
+.labspine-app .bg-purple-950\/20,
+.labspine-app .bg-purple-950\/30,
+.labspine-app .bg-purple-950\/40,
+.labspine-app .bg-cyan-500\/5,
+.labspine-app .bg-emerald-950\/10,
+.labspine-app .bg-emerald-950\/20,
+.labspine-app .bg-emerald-950\/30 {
+  background-color: rgba(200, 242, 74, 0.12) !important;
+  border-color: rgba(200, 242, 74, 0.32) !important;
+}
+
+.labspine-app .bg-rose-950,
+.labspine-app .bg-rose-950\/20,
+.labspine-app .bg-amber-950,
+.labspine-app .bg-amber-950\/10,
+.labspine-app .bg-amber-500\/15 {
+  background-color: rgba(143, 145, 128, 0.12) !important;
+}
+
+.labspine-app .border-indigo-400,
+.labspine-app .border-indigo-500,
+.labspine-app .border-indigo-500\/20,
+.labspine-app .border-purple-500,
+.labspine-app .border-purple-500\/20,
+.labspine-app .border-cyan-500 {
+  border-color: var(--lab-lime) !important;
+}
+
+.labspine-app .border-rose-500,
+.labspine-app .border-rose-500\/50,
+.labspine-app .border-rose-500\/30,
+.labspine-app .border-rose-950\/40 {
+  border-color: rgba(143, 145, 128, 0.58) !important;
+}
+
+.labspine-app .ring-rose-500\/20 {
+  --tw-ring-color: rgba(143, 145, 128, 0.22) !important;
+}
+
+.labspine-app .bg-rose-500,
+.labspine-app .bg-amber-500 {
+  background-color: var(--lab-dark-muted) !important;
+}
+
+.labspine-app .shadow-md,
+.labspine-app .shadow-lg,
+.labspine-app .shadow-inner,
+.labspine-app [class*="shadow-"] {
+  box-shadow: none !important;
+}
+
+.labspine-app > header h1,
+.labspine-app > header h1.bg-gradient-to-r {
+  background: transparent !important;
+  color: #f3f4ec !important;
+  -webkit-text-fill-color: #f3f4ec;
+}
+
+.labspine-app h2,
+.labspine-app h3,
+.labspine-app h4 {
+  letter-spacing: -0.01em;
+}
+
+.labspine-app table thead {
+  background: #202216 !important;
+}
+
+.labspine-app ::selection {
+  background: rgba(200, 242, 74, 0.34);
+  color: #f3f4ec;
+}
+
+@media (max-width: 760px) {
+  .labspine-app > section,
+  .labspine-app > div:nth-of-type(3),
+  .labspine-app main,
+  .labspine-app > header {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .labspine-app > div:nth-of-type(3) .max-w-7xl {
+    overflow-x: auto;
+  }
+
+  .labspine-app > div:nth-of-type(3) button {
+    min-width: max-content;
+  }
+}
