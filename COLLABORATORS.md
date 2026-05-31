@@ -17,4 +17,4 @@ Team members and access status for `micahstubbs/deepmind-hack-agihouse` (private
 
 ## Domain expertise
 
-- **Ainur Nygmet — CRISPR.** Team domain expert on CRISPR, the worked-example SOP (standard operating procedure) the demo is built around. Owns keeping the example assay scientifically correct. See `docs/plans/2026-05-30-lab-automation-cell-agent-design.md` (BUILD DIRECTIVE).
+- **Ainur Nygmet — assay domain expert.** Owns the scientific correctness of the worked-example SOP (standard operating procedure) the demo is built around. The example is now **NCI M-102 Indirect ELISA** (replacing the earlier provisional CRISPR workflow — see the SOP Decision Record in `docs/plans/2026-05-30-lab-automation-cell-agent-design.md`, issues `od4`/`s4o`). CRISPR remains within her expertise if we revisit it.

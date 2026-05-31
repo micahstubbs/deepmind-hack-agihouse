@@ -246,12 +246,12 @@ IR's first compile target) and `opentrons_simulate` (a real simulator that
 validates protocols and emits structured errors).
 
 1. **Bench scientist describes an assay** in plain terms → agent builds the
-   **Process** graph. **Example SOP for the demo: a CRISPR workflow** (the
-   plain-language standard operating procedure the bench scientist types in).
-   CRISPR is the worked example we build the slice around. **Ainur Nygmet is the
-   team's domain expert on CRISPR** and owns getting the SOP scientifically
-   right. This choice is provisional — see the open beads issue to review it and
-   swap in a different example if CRISPR turns out not to fit the slice cleanly.
+   **Process** graph. **Example SOP for the demo: NCI M-102 Indirect ELISA**
+   (the plain-language standard operating procedure the bench scientist types
+   in). ELISA replaces the earlier provisional CRISPR example — see the **SOP
+   Decision Record** below (issues `od4`/`s4o`) for the rationale and the
+   end-to-end mapping. **Ainur Nygmet is the team's domain expert** and owns
+   getting the SOP scientifically right.
 2. **Catalog** holds: Opentrons OT-2/Flex (full capability model), one
    thermocycler (state-machine model), one **sealed microfluidic sub-cell**
    (plate-in/plate-out black box), and a transport step.
@@ -274,3 +274,79 @@ microfluidics modeling (sealed sub-cell only), and full multi-vendor compilers
 **What this proves:** one neutral model, a real compiler, a real simulator
 catching real errors, an agent repairing itself, and a Diagnostician pinpointing
 a pipeline break — the full story, runnable.
+
+---
+
+## SOP Decision Record — ELISA over CRISPR (od4 / s4o)
+
+**Date:** 2026-05-30 · **Decision:** Adopt **NCI M-102 Indirect ELISA** as the
+worked-example SOP, replacing the provisional CRISPR workflow. **Status:**
+decided; gap-closure tracked in `iyq`. **Domain sign-off:** Ainur Nygmet (assay
+scientific correctness) still to confirm.
+
+### Why ELISA
+
+- **Real, citable grounding.** M-102 is a public NCI CPTAC Antibody
+  Characterization Lab SOP (`docs/reference/sop-m102-elisa-and-equivalents.md`,
+  fixtures cached under `docs/reference/sops/`). The demo story "real wet-lab SOP
+  → runnable cell" lands harder with a SOP a director can look up than with a
+  hand-authored CRISPR workflow.
+- **Plate-based and liquid-handler-native.** 96-well plate, transfer/mix/wash
+  throughout — the operations the Opentrons compile target represents best.
+- **The new ops map to real named equipment.** The two action types ELISA needs
+  but the slice lacks both correspond to instruments named in the actual M-102
+  SOP, so adding them *strengthens* the multi-instrument topology + transport
+  story rather than padding it:
+  - `incubate` (timed hold / shake) → Boekel Jitterbug shaker-incubator.
+  - `plate_read` (A450 absorbance) → BioRad iMark microplate reader.
+  - (`wash` is modeled as repeated `transfer` of wash buffer; optionally the
+    BioRad Immunowash washer as a distinct instrument.)
+
+### End-to-end mapping through the slice
+
+Verified against the code (`nl_frontend` → `assay.build_process` → `solver` →
+`compilers/opentrons` → `opentrons_simulate` → `diagnostician`):
+
+| M-102 step | Slice action | Status |
+|---|---|---|
+| coat antigen (10 µg/ml) | `transfer` | supported |
+| block (PBST-BSA) | `incubate` | **add** |
+| 5 antibody dilutions ×2 | `transfer` / `mix` | supported |
+| antibody incubation | `incubate` | **add** |
+| wash ×3 | `transfer` (wash buffer) | supported |
+| GAM-HRP secondary (1:7500) | `transfer` | supported |
+| secondary incubation | `incubate` | **add** |
+| wash ×3 | `transfer` | supported |
+| TMB substrate | `transfer` | supported |
+| H₂SO₄ stop | `transfer` | supported |
+| read A450 | `plate_read` | **add** |
+
+The slice today supports `transfer`, `mix`, `thermocycle`,
+`microfluidic_cleanup`, `microfluidic_flow`, and solver-injected `move`. It has
+**no `incubate` and no `plate_read`/absorbance action** — `nl_frontend` silently
+drops both phrasings today. These are the only two gaps; everything else flows
+end-to-end unchanged.
+
+### Required follow-up (scope handed to `iyq`)
+
+1. Add an **`incubate`** action: `nl_frontend` parse (`incubate <N> min [at <T>]
+   [shaking]`), an `AssaySpec`/`Operation` mapping with a duration estimate, a
+   capability + instrument (shaker-incubator) in the catalog, and solver
+   assignment. Not a liquid-handler op → not emitted by the Opentrons compiler
+   (handled like `thermocycle`).
+2. Add a **`plate_read`** action: `nl_frontend` parse (`read absorbance at
+   <N> nm`), `AssaySpec`/`Operation` mapping, a plate-reader capability +
+   instrument, solver assignment. The readout is the assay's actual result — it
+   must produce the value the Diagnostician reconciles cell → LIMS →
+   bioinformatics, so the injected pipeline break should sit on the A450 result.
+3. Encode M-102 as the `AssaySpec` fixture and run the full vertical slice.
+4. Update `COLLABORATORS.md` (Ainur Nygmet: domain expert for the ELISA SOP, not
+   only CRISPR).
+
+### Why not CRISPR
+
+CRISPR maps through the slice *today* with zero new action types (`transfer` +
+`thermocycle` + `microfluidic_cleanup` already exercise three instrument kinds +
+transport injection). The trade is grounding: it is a hand-authored workflow, not
+a single citable public SOP. The two-action cost of ELISA is bounded and buys a
+materially stronger demo narrative, so we pay it.
