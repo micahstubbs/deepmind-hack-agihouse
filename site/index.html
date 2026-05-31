@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,9 @@
     >
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
+    <script>
+      document.documentElement.classList.replace("no-js", "js");
+    </script>
   </head>
   <body>
     <header class="site-header" aria-label="Primary navigation">
@@ -150,19 +153,19 @@
         </div>
         <div class="demo-shell">
           <div class="scenario-panel">
-            <button class="scenario-button is-active" data-scenario="silent_drop" type="button">
+            <button class="scenario-button is-active" data-scenario="silent_drop" type="button" aria-pressed="true">
               <span aria-hidden="true">Drop</span>
               Silent hand-off drop
             </button>
-            <button class="scenario-button" data-scenario="wrong_id" type="button">
+            <button class="scenario-button" data-scenario="wrong_id" type="button" aria-pressed="false">
               <span aria-hidden="true">ID</span>
               Wrong sample ID
             </button>
-            <button class="scenario-button" data-scenario="lims_reject" type="button">
+            <button class="scenario-button" data-scenario="lims_reject" type="button" aria-pressed="false">
               <span aria-hidden="true">LIMS</span>
               LIMS rejection
             </button>
-            <button class="scenario-button" data-scenario="clean" type="button">
+            <button class="scenario-button" data-scenario="clean" type="button" aria-pressed="false">
               <span aria-hidden="true">OK</span>
               Clean run
             </button>
@@ -176,7 +179,28 @@
                 matching LIMS hand-off event.
               </p>
             </div>
-            <div class="sample-thread" id="sample-thread" aria-label="Sample path"></div>
+            <div class="sample-thread" id="sample-thread" aria-label="Sample path">
+              <div class="thread-node ok">
+                <strong>Cell</strong>
+                <span>Robot run completed</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>Hand-off</strong>
+                <span>No transfer event</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>LIMS</strong>
+                <span>No accepted record</span>
+              </div>
+              <div class="thread-node fail">
+                <strong>Bioinformatics</strong>
+                <span>Missing downstream input</span>
+              </div>
+            </div>
+            <p class="noscript-note">
+              JavaScript is disabled, so the scenario buttons cannot switch
+              cases. The table below shows the default silent hand-off drop.
+            </p>
             <div class="trace-table-wrap">
               <table class="trace-table">
                 <thead>
@@ -189,7 +213,32 @@
                     <th>Landed as</th>
                   </tr>
                 </thead>
-                <tbody id="trace-body"></tbody>
+                <tbody id="trace-body">
+                  <tr>
+                    <td><strong>S001</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td>S001</td>
+                  </tr>
+                  <tr>
+                    <td><strong>S002</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td>S002</td>
+                  </tr>
+                  <tr>
+                    <td><strong>S003</strong></td>
+                    <td><span class="status ok">OK</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td><span class="status fail">FAIL</span></td>
+                    <td>-</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
