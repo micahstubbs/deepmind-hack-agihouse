@@ -25,7 +25,19 @@ def deck_layout_diagram(model: CellModel) -> str:
     inst = max(handlers, key=lambda i: len(model.deck_layout.get(i.id, {})))
     layout = model.deck_layout[inst.id]
 
-    lines = [f"Deck layout — {inst.vendor} {inst.model} ({inst.id})"]
+    header = f"Deck layout — {inst.vendor} {inst.model} ({inst.id})"
+
+    # The ASCII grid is OT-2 specific (slots 1-12). Only use it when every
+    # occupied slot fits that grid; otherwise (e.g. Hamilton STAR's 30 slots,
+    # Flex layouts) render a neutral slot-ordered list so no labware is dropped.
+    grid_slots = {s for row in _OT2_GRID for s in row}
+    if layout and not set(layout).issubset(grid_slots):
+        lines = [header]
+        for slot, lw in sorted(layout.items()):
+            lines.append(f"  slot {slot:>2}: {lw}")
+        return "\n".join(lines)
+
+    lines = [header]
     for row in _OT2_GRID:
         cells = []
         for slot in row:
