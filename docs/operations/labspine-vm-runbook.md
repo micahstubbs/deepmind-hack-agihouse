@@ -86,6 +86,25 @@ docker compose logs --tail=200 caddy
 gcloud compute firewall-rules list --filter='targetTags:labspine-web'
 ```
 
+## Public Surface Hardening
+
+- Public ingress to the `labspine-web` target tag is limited to `tcp:80` and
+  `tcp:443`.
+- SSH to the LabSpine VM is denied from the public internet by
+  `labspine-deny-ssh-public`.
+- SSH administration uses IAP TCP forwarding through
+  `labspine-allow-ssh-iap` (`35.235.240.0/20`).
+- Caddy caps request bodies at `64KB`; the public API only accepts allowlisted
+  demo scenarios.
+
+Connect over IAP:
+
+```bash
+gcloud compute ssh labspine-demo-1 \
+  --zone us-west1-b \
+  --tunnel-through-iap
+```
+
 ## Secrets
 
 Runtime secrets live in `/etc/labspine/labspine.env` with mode `0600`.

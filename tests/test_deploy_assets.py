@@ -22,6 +22,7 @@ def test_compose_fronts_api_with_caddy():
     assert "443:443" in compose
     assert "reverse_proxy api:8000" in caddyfile
     assert "labspine.ai, www.labspine.ai" in caddyfile
+    assert "max_size 64KB" in caddyfile
     assert "8095:80" in local_compose
 
 
