@@ -27,11 +27,12 @@ def deck_layout_diagram(model: CellModel) -> str:
 
     header = f"Deck layout — {inst.vendor} {inst.model} ({inst.id})"
 
-    # The ASCII grid is OT-2 specific (slots 1-12). Only use it when every
-    # occupied slot fits that grid; otherwise (e.g. Hamilton STAR's 30 slots,
-    # Flex layouts) render a neutral slot-ordered list so no labware is dropped.
+    # The ASCII grid is OT-2 specific (slots 1-12). Only use it for actual
+    # OT-2 decks; otherwise render a neutral slot-ordered list so no labware is
+    # dropped or made to look like it sits on an OT-2 grid.
     grid_slots = {s for row in _OT2_GRID for s in row}
-    if layout and not set(layout).issubset(grid_slots):
+    is_ot2 = inst.vendor == "Opentrons" and inst.model == "OT-2"
+    if not is_ot2 or (layout and not set(layout).issubset(grid_slots)):
         lines = [header]
         for slot, lw in sorted(layout.items()):
             lines.append(f"  slot {slot:>2}: {lw}")
