@@ -151,3 +151,21 @@ def test_cli_operator_dry_run_off_by_default(tmp_path, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     assert "Tier-3 operator dry-run" not in out
+
+
+def test_cli_graduate_promotes_then_demotes(tmp_path, capsys):
+    rc = main(["--graduate", "--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Tier graduation across runs" in out
+    assert "tier=CONFIG" in out
+    assert "tier=OPERATOR" in out          # sustained agreement promotes to operator
+    assert "DISAGREEMENT" in out
+    assert "final trust tier" in out
+
+
+def test_cli_graduate_off_by_default(tmp_path, capsys):
+    rc = main(["--inject-break", "none", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Tier graduation across runs" not in out

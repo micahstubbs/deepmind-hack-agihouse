@@ -17,12 +17,14 @@ from cellforge.assay import AssaySpec
 from cellforge.catalog import default_cell_instruments
 from cellforge.compilers import compile_hamilton_protocol
 from cellforge.diagnostician import diagnose
+from cellforge.graduation import TierLedger, record_from_objects
 from cellforge.nl_frontend import assay_spec_from_text
 from cellforge.operator import MockInstrumentBackend, Operator
 from cellforge.perception import safety_check, verify_action
 from cellforge.pipeline import VALID_BREAK_KINDS, BreakSpec, run_cell
 from cellforge.repair import design_cell
 from cellforge.solver import schedule
+from cellforge.validate import validate
 
 _DEFAULT_ASSAY = Path(__file__).resolve().parents[1] / "fixtures" / "assay_pcr_prep.json"
 
@@ -73,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--operator-dry-run", action="store_true",
                         help="Tier-3 operator dry-run against a mock backend (safety fences "
                              "+ humanoid perception/safety grounding layer)")
+    parser.add_argument("--graduate", type=int, nargs="?", const=11, default=0, metavar="N",
+                        help="run N clean prediction-vs-reality cycles and show the trust tier "
+                             "promote advisory->config->operator (then a disagreement demotes)")
     args = parser.parse_args(argv)
     try:
         return _run(args)
@@ -193,6 +198,9 @@ def _run(args) -> int:
         print(f"  {tr.sample_id:<8}{mark(tr.cell_ok):<7}{mark(tr.handoff_ok):<9}"
               f"{mark(tr.lims_ok):<7}{mark(tr.bioinformatics_ok):<8}{tr.landed_as or '-'}")
 
+    if args.graduate:
+        _graduate(model, spec, args.graduate)
+
     print(_hr("Diagnostician verdict"))
     print(report.summary)
     rec = getattr(report, "reconciliation", None)
@@ -212,6 +220,30 @@ def _run(args) -> int:
     report_path.write_text(_render_report(spec, result, report))
     print(f"\nWrote: {protocol_path}  and  {report_path}")
     return 0
+
+
+def _graduate(model, spec, n_cycles: int) -> None:
+    """Run N clean (validate, run, diagnose) cycles to earn higher trust tiers,
+    then one prediction-vs-reality disagreement to show demotion."""
+    print(_hr("Tier graduation across runs (prediction vs reality)"))
+    ledger = TierLedger()
+    key = ("pcr_cell", "transfer")
+    sample = spec.samples[0] if spec.samples else "S001"
+
+    for i in range(1, n_cycles + 1):
+        diags = validate(model)
+        report = diagnose(run_cell(model, None), model)
+        record_from_objects(ledger, key, diags, report)
+        print(f"  cycle {i:2d}: agreement     -> tier={ledger.tier_for(key).name:<8} "
+              f"streak={ledger.streak_for(key)}")
+
+    # A clean prediction whose reality breaks (silent drop) -> disagreement -> demote.
+    diags = validate(model)
+    broken = diagnose(run_cell(model, BreakSpec("silent_drop", sample)), model)
+    record_from_objects(ledger, key, diags, broken)
+    print(f"  cycle {n_cycles + 1:2d}: DISAGREEMENT  -> tier={ledger.tier_for(key).name:<8} "
+          f"streak={ledger.streak_for(key)}  (predicted ok, reality dropped {sample})")
+    print(f"final trust tier for {key}: {ledger.tier_for(key).name}")
 
 
 def _operator_dry_run(model) -> None:
