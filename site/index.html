@@ -153,6 +153,11 @@
         </div>
         <div class="demo-shell">
           <div class="scenario-panel">
+            <div class="api-health" id="api-health" aria-live="polite">
+              <span class="health-dot" id="api-health-dot" aria-hidden="true"></span>
+              <strong>Live API</strong>
+              <span id="api-health-copy">Checking connection</span>
+            </div>
             <button class="scenario-button is-active" data-scenario="silent_drop" type="button" aria-pressed="true">
               <span aria-hidden="true">Drop</span>
               Silent hand-off drop
@@ -241,6 +246,37 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="live-output-grid">
+              <section class="findings-panel" aria-labelledby="findings-title">
+                <div class="panel-heading">
+                  <p class="eyebrow">api findings</p>
+                  <h4 id="findings-title">Structured failure report</h4>
+                </div>
+                <ul class="finding-list" id="finding-list">
+                  <li>
+                    <strong>HANDOFF_SILENT_DROP</strong>
+                    <span>Waiting for the live diagnostic response.</span>
+                  </li>
+                </ul>
+              </section>
+              <section class="artifact-panel" aria-labelledby="artifact-title">
+                <div class="artifact-toolbar">
+                  <div class="panel-heading">
+                    <p class="eyebrow">generated artifact</p>
+                    <h4 id="artifact-title">Compiler output</h4>
+                  </div>
+                  <div class="artifact-tabs" aria-label="Artifact view">
+                    <button class="artifact-tab is-active" data-artifact="protocol" type="button">
+                      Protocol
+                    </button>
+                    <button class="artifact-tab" data-artifact="report_markdown" type="button">
+                      Report
+                    </button>
+                  </div>
+                </div>
+                <pre class="artifact-output" id="artifact-output" tabindex="0"><code>Run a live scenario to view generated artifacts.</code></pre>
+              </section>
             </div>
           </div>
         </div>

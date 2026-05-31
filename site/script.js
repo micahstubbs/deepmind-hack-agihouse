@@ -70,7 +70,18 @@ const copy = document.querySelector("#finding-copy");
 const thread = document.querySelector("#sample-thread");
 const tbody = document.querySelector("#trace-body");
 const demoStatus = document.querySelector("#demo-status");
+const apiHealth = document.querySelector("#api-health");
+const apiHealthCopy = document.querySelector("#api-health-copy");
+const findingList = document.querySelector("#finding-list");
+const artifactOutput = document.querySelector("#artifact-output");
 const buttons = [...document.querySelectorAll(".scenario-button")];
+const artifactTabs = [...document.querySelectorAll(".artifact-tab")];
+
+let currentArtifacts = {
+  protocol: "Run a live scenario to view generated protocol output.",
+  report_markdown: "Run a live scenario to view generated report output.",
+};
+let activeArtifact = "protocol";
 
 const liveTitles = {
   silent_drop: "Localized to hand-off",
@@ -91,6 +102,28 @@ function statusPill(value) {
 function setDemoStatus(message) {
   if (demoStatus) {
     demoStatus.textContent = message;
+  }
+}
+
+function setApiHealth(state, message) {
+  if (!apiHealth || !apiHealthCopy) {
+    return;
+  }
+
+  apiHealth.dataset.state = state;
+  apiHealthCopy.textContent = message;
+}
+
+async function checkApiHealth() {
+  try {
+    const response = await fetch("/api/health", { headers: { accept: "application/json" } });
+    if (!response.ok) {
+      throw new Error(`Health check returned ${response.status}`);
+    }
+    const health = await response.json();
+    setApiHealth("live", `${health.service} ${health.version} responding`);
+  } catch (_error) {
+    setApiHealth("offline", "Offline fallback ready");
   }
 }
 
@@ -134,6 +167,12 @@ function renderScenarioView(scenario) {
     return row;
   });
   tbody.replaceChildren(...rows);
+  renderFindings(scenario.findings || []);
+  currentArtifacts = {
+    protocol: scenario.artifacts?.protocol || "No protocol artifact returned.",
+    report_markdown: scenario.artifacts?.report_markdown || "No report artifact returned.",
+  };
+  renderArtifact(activeArtifact);
 }
 
 function updateActiveButton(key) {
@@ -142,6 +181,47 @@ function updateActiveButton(key) {
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
+}
+
+function renderFindings(findings) {
+  if (!findingList) {
+    return;
+  }
+
+  const items = findings.length
+    ? findings.map((finding) => {
+        const item = document.createElement("li");
+        const code = document.createElement("strong");
+        code.textContent = finding.code || "FINDING";
+        const message = document.createElement("span");
+        message.textContent = finding.message || "Diagnostic finding returned by the API.";
+        item.append(code, message);
+        return item;
+      })
+    : [document.createElement("li")];
+
+  if (!findings.length) {
+    const code = document.createElement("strong");
+    code.textContent = "NO_BREAK_DETECTED";
+    const message = document.createElement("span");
+    message.textContent = "The live run reconciled cleanly.";
+    items[0].append(code, message);
+  }
+
+  findingList.replaceChildren(...items);
+}
+
+function renderArtifact(key) {
+  activeArtifact = key;
+  artifactTabs.forEach((tab) => {
+    const isActive = tab.dataset.artifact === key;
+    tab.classList.toggle("is-active", isActive);
+    tab.setAttribute("aria-pressed", String(isActive));
+  });
+
+  if (artifactOutput) {
+    artifactOutput.textContent = currentArtifacts[key] || "No artifact returned.";
+  }
 }
 
 async function fetchLiveScenario(key) {
@@ -190,6 +270,8 @@ function liveScenarioToViewModel(data) {
       sample.bioinformatics_ok,
       sample.landed_as || "-",
     ]),
+    findings: data.findings || [],
+    artifacts: data.artifacts || {},
   };
 }
 
@@ -211,4 +293,9 @@ buttons.forEach((button) => {
   button.addEventListener("click", () => renderScenario(button.dataset.scenario));
 });
 
+artifactTabs.forEach((button) => {
+  button.addEventListener("click", () => renderArtifact(button.dataset.artifact));
+});
+
+checkApiHealth();
 renderScenario("silent_drop");
