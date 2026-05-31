@@ -104,6 +104,21 @@ mark {
   justify-content: space-between;
   padding: 16px var(--frame);
   gap: 18px;
+  border: 1px solid transparent;
+  transition: top 180ms ease, left 180ms ease, right 180ms ease, padding 180ms ease,
+    background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.site-header.is-scrolled {
+  top: 12px;
+  left: var(--frame);
+  right: var(--frame);
+  padding: 11px 18px;
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(21, 22, 15, 0.16);
+  border-radius: 8px;
+  box-shadow: 0 18px 48px -28px rgba(21, 22, 15, 0.55);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 
 .brand {
@@ -141,6 +156,12 @@ mark {
   aspect-ratio: 540 / 219;
   flex: none;
   display: block;
+  filter: brightness(0) saturate(100%);
+}
+.brand-logo {
+  display: block;
+  width: clamp(112px, 12vw, 150px);
+  height: auto;
   filter: brightness(0) saturate(100%);
 }
 

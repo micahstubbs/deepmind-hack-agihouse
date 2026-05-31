@@ -76,6 +76,7 @@ const findingList = document.querySelector("#finding-list");
 const artifactOutput = document.querySelector("#artifact-output");
 const buttons = [...document.querySelectorAll(".scenario-button")];
 const artifactTabs = [...document.querySelectorAll(".artifact-tab")];
+const siteHeader = document.querySelector(".site-header");
 
 let currentArtifacts = {
   protocol: "Run a live scenario to view generated protocol output.",
@@ -296,6 +297,15 @@ buttons.forEach((button) => {
 artifactTabs.forEach((button) => {
   button.addEventListener("click", () => renderArtifact(button.dataset.artifact));
 });
+
+function syncHeaderFrame() {
+  if (siteHeader) {
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
+  }
+}
+
+window.addEventListener("scroll", syncHeaderFrame, { passive: true });
+syncHeaderFrame();
 
 checkApiHealth();
 renderScenario("silent_drop");
