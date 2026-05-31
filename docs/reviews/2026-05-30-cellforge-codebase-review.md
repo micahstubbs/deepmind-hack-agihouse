@@ -7,7 +7,7 @@ another session — see F10).
 **Verdict:** **Strong core, fast-moving, with coordination + plan-alignment + a couple of
 on-thesis correctness gaps.** 187 tests pass. The problems are *which project is the submission*,
 *concurrent-session coordination / code quality*, an *untracked security concern*, and a
-*misnamed/likely-wrong MCP dependency*.
+*misnamed/likely-wrong MCP dependency* (since removed).
 
 ---
 
@@ -32,7 +32,7 @@ ask, per finding, whether to create Beads.
   `opentrons_simulate`) → propose→validate→repair loop → mock robots→LIMS→bioinformatics run → a
   **Diagnostician** localizes an injected break to a layer.
 - **`docs/plans/`** — **two plans describing different products** (F1).
-- **`docs/security-audit.md`** — Codex audit of the `Opetron MCP` pointer (verdict: CONCERNS).
+- **`docs/security-audit.md`** — Codex audit of the removed `Opetron MCP` pointer (verdict: CONCERNS).
 - **`.beads/`** — vertical-slice epic done; next-phase epic `ahf` + a few P2/P3 open.
 - **`tests/`** — **187 passing** (~1.4s).
 
@@ -62,7 +62,7 @@ their work. (I deliberately committed **only** this review doc and touched nothi
 This is also why I did **not** auto-push the 11 commits as part of the "pull/merge/push" request.
 
 ### F4 — Security-audit "CONCERNS" verdict is untracked (**MEDIUM**) — *status: OPEN*
-`docs/security-audit.md` returned **CONCERNS FOUND** for the `Opetron MCP` pointer: it resolves to
+`docs/security-audit.md` returned **CONCERNS FOUND** for the now-removed `Opetron MCP` pointer: it resolved to
 `github.com/operaton/operaton-mcp` — an **Operaton BPMN/DMN workflow engine**, not Opentrons; it
 exposes **mutating tools by default**, ships **current high/moderate transitive vulns**, and
 defaults to an **unrestricted guard mode**. No bead tracks remediation; the open issue `s4o` is about
@@ -70,13 +70,14 @@ CRISPR examples, not this.
 **Recommendation:** File an issue: (a) confirm this MCP is the intended dependency (see F5); (b) if
 kept — pin it, set a restrictive guard mode, run a dependency audit before use.
 
-### F5 — `Opetron MCP` pointer is misnamed / likely wrong dependency (**MEDIUM**) — *status: OPEN*
-The committed file is literally named **`Opetron MCP`** and contains one line:
+### F5 — `Opetron MCP` pointer is misnamed / likely wrong dependency (**MEDIUM**) — *status: RESOLVED*
+The committed file was literally named **`Opetron MCP`** and contained one line:
 `https://github.com/operaton/operaton-mcp.git`. The project targets **Opentrons** lab robots, but
 this points to **Operaton** (a Camunda-fork **workflow engine**) — a classic wrong-link/copy-paste
 signal.
-**Recommendation:** Verify intent. If an Opentrons integration was meant, this is the wrong repo —
-remove/replace. If Operaton is genuinely intended, rename the file unambiguously and document why.
+**Resolution:** Removed the ambiguous pointer. If BPMN/DMN workflow orchestration becomes intentional
+later, add an explicitly named Operaton reference with rationale; if Opentrons integration is meant,
+add a correct Opentrons-specific dependency or issue instead.
 
 ### F6 — Diagnostician cell-failure attribution — *status: PARTIALLY FIXED, now messy* (**LOW→MED**)
 Originally `cell_ok` was a global flag (any op error ⇒ all samples "cell failed"). The concurrent

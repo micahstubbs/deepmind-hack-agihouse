@@ -74,3 +74,9 @@ def test_throughput_estimate_is_positive():
     assert t["samples_per_run"] == 4
     assert t["makespan_s"] > 0
     assert t["samples_per_hour"] > 0
+
+
+def test_no_ambiguous_operaton_pointer_artifact():
+    repo_root = Path(__file__).resolve().parents[1]
+
+    assert not (repo_root / "Opetron MCP").exists()

@@ -1,7 +1,7 @@
 # Security Audit Report: Operaton MCP
 
 **Audit Date:** 2026-05-30  
-**Project:** `operaton-mcp` external MCP server referenced by local `Opetron MCP` pointer file  
+**Project:** `operaton-mcp` external MCP server formerly referenced by local `Opetron MCP` pointer file
 **Repository:** https://github.com/operaton/operaton-mcp.git  
 **Audited Commit:** `b4720eae735d73781d08f69094cfacb04f637ce3`  
 **Auditor:** Codex Security Analysis
@@ -10,7 +10,7 @@
 
 **VERDICT: CONCERNS FOUND**
 
-The pulled file `Opetron MCP` is not an MCP server implementation. It is a single-line pointer to `https://github.com/operaton/operaton-mcp.git`. I cloned that repository into `/tmp/operaton-mcp-audit` and audited it without installing dependencies or running the server.
+The removed file `Opetron MCP` was not an MCP server implementation. It was a single-line pointer to `https://github.com/operaton/operaton-mcp.git`. I cloned that repository into `/tmp/operaton-mcp-audit` and audited it without installing dependencies or running the server.
 
 I did not find malware indicators, hidden executable payloads, credential exfiltration code, or suspicious non-registry dependencies. The main concerns are operational rather than malicious: this is an Operaton BPMN/DMN workflow-engine MCP server, not an Opentrons/OT-2 lab-automation server; it exposes powerful mutating tools by default; production dependency audit reports current high/moderate transitive vulnerabilities; and its default guard mode is unrestricted unless deployers configure it.
 
@@ -23,11 +23,11 @@ I did not find malware indicators, hidden executable payloads, credential exfilt
 | Framework | Model Context Protocol SDK over stdio |
 | Purpose | Expose Operaton BPMN/DMN REST API operations as MCP tools |
 | Install Surface | npm package / `npx operaton-mcp` |
-| Local Reference | `Opetron MCP` pointer file, 45 bytes |
+| Local Reference | Removed; formerly `Opetron MCP` pointer file, 45 bytes |
 
 ## Relevance Assessment
 
-**Direct relevance to CellForge / Opentrons lab automation: low.** The current project is a vendor-neutral lab-automation workcell agent with Opentrons as the first liquid-handler backend. Operaton is a BPMN/DMN workflow engine. The name in the local pointer, `Opetron`, appears to be a typo or confusion with `Operaton`, and should not be treated as an Opentrons MCP server.
+**Direct relevance to CellForge / Opentrons lab automation: low.** The current project is a vendor-neutral lab-automation workcell agent with Opentrons as the first liquid-handler backend. Operaton is a BPMN/DMN workflow engine. The name in the former local pointer, `Opetron`, appears to be a typo or confusion with `Operaton`, and should not be treated as an Opentrons MCP server.
 
 **Indirect relevance: moderate.** The repository is useful as a reference implementation for the "MCP Foundry" idea in this project: it generates MCP tool wrappers from an OpenAPI spec, maintains a tool manifest, supports guard metadata, and has smoke tests. Those patterns are worth mining if this project later generates MCP servers from instrument APIs or scheduler APIs.
 
@@ -150,7 +150,7 @@ There are 86 exposed tools in `config/tool-manifest.json`. Mutating capabilities
 
 | Severity | Finding | Evidence | Recommendation |
 |----------|---------|----------|----------------|
-| High | Not relevant to Opentrons / lab hardware despite similar-looking name | Local pointer targets `operaton/operaton-mcp`, not Opentrons | Rename/remove the pointer unless BPMN orchestration is intentional |
+| High | Not relevant to Opentrons / lab hardware despite similar-looking name | Former local pointer targeted `operaton/operaton-mcp`, not Opentrons | Removed the ambiguous pointer unless BPMN orchestration becomes intentional |
 | High | Production dependency advisories in lockfile | `npm audit --package-lock-only --omit=dev` reports 2 high, 5 moderate | Update `@modelcontextprotocol/sdk` and lockfile, rerun audit |
 | Medium | Default guard mode is unrestricted | `src/config.ts:80` default; manifest contains many mutating ops | In any trial, set `OPERATON_GUARD=read-only` or `safe` |
 | Medium | Credentials sent to configured URLs without HTTPS/host enforcement | `src/http/client.ts`, `src/auth/token-manager.ts` | Use HTTPS URLs and service accounts; consider URL allowlisting if embedding in another agent |
@@ -160,13 +160,13 @@ There are 86 exposed tools in `config/tool-manifest.json`. Mutating capabilities
 
 ## Recommendations
 
-1. Do not treat this as an Opentrons server. If the intended target was Opentrons, replace the pointer with a correct Opentrons-specific implementation or issue.
+1. Do not treat this as an Opentrons server. If the intended target was Opentrons, add a correct Opentrons-specific implementation or issue instead.
 2. Keep it only as a reference for MCP generation architecture unless BPMN/DMN workflow orchestration is in scope.
 3. If evaluating it live, run with `OPERATON_GUARD=read-only` first. Move to `safe` only after reviewing the specific mutating tools needed.
 4. Use a dedicated low-privilege Operaton service account, not admin/demo credentials.
 5. Use HTTPS for both `OPERATON_BASE_URL` and `OPERATON_TOKEN_URL`; do not point it at arbitrary URLs generated by an agent.
 6. Update dependencies and rerun `npm audit --package-lock-only --omit=dev` before any production use.
-7. For this repository, consider renaming `Opetron MCP` to something explicit like `references/operaton-mcp.url` or deleting it to avoid Opentrons/Operaton confusion.
+7. For this repository, keep the ambiguous `Opetron MCP` pointer removed to avoid Opentrons/Operaton confusion.
 
 ## Conclusion
 
