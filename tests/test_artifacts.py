@@ -9,7 +9,8 @@ from cellforge.artifacts import (
     throughput_estimate,
 )
 from cellforge.assay import AssaySpec
-from cellforge.catalog import default_cell_instruments
+from cellforge.catalog import default_cell_instruments, hamilton_star
+from cellforge.model import CellModel, Topology
 from cellforge.repair import design_cell
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "assay_pcr_prep.json"
@@ -25,6 +26,39 @@ def test_deck_diagram_shows_slots_and_labware():
     assert "OT-2" in diagram
     assert "pcr_plate" in diagram
     assert "trash" in diagram
+
+
+def test_deck_diagram_preserves_non_ot2_slots_outside_ot2_grid():
+    model = CellModel(topology=Topology())
+    star = model.topology.add(hamilton_star())
+    model.deck_layout[star.id] = {
+        1: "tips",
+        13: "reagent_reservoir",
+        30: "assay_plate",
+    }
+
+    diagram = deck_layout_diagram(model)
+
+    assert "Hamilton STAR" in diagram
+    assert "slot  1: tips" in diagram
+    assert "slot 13: reagent_reservoir" in diagram
+    assert "slot 30: assay_plate" in diagram
+    assert "[10]" not in diagram
+    assert "trash" not in diagram
+
+
+def test_deck_diagram_does_not_render_non_ot2_as_ot2_grid():
+    model = CellModel(topology=Topology())
+    star = model.topology.add(hamilton_star())
+    model.deck_layout[star.id] = {1: "tips", 2: "assay_plate"}
+
+    diagram = deck_layout_diagram(model)
+
+    assert "Hamilton STAR" in diagram
+    assert "slot  1: tips" in diagram
+    assert "slot  2: assay_plate" in diagram
+    assert "[10]" not in diagram
+    assert "trash" not in diagram
 
 
 def test_bom_lists_used_instruments_with_costs():

@@ -1,5 +1,7 @@
 """End-to-end CLI smoke tests."""
 
+import re
+
 from cellforge.cli import main
 
 
@@ -153,15 +155,39 @@ def test_cli_operator_dry_run_off_by_default(tmp_path, capsys):
     assert "Tier-3 operator dry-run" not in out
 
 
-def test_cli_graduate_promotes_then_demotes(tmp_path, capsys):
-    rc = main(["--graduate", "--inject-break", "none", "--out", str(tmp_path)])
+def _graduation_cycles(output: str) -> list[tuple[int, str, str, int]]:
+    rows = []
+    pattern = re.compile(
+        r"^\s*cycle\s+(\d+):\s+(agreement|DISAGREEMENT)\s+->\s+"
+        r"tier=(\w+)\s+streak=(\d+)"
+    )
+    for line in output.splitlines():
+        match = pattern.match(line)
+        if match:
+            cycle, outcome, tier, streak = match.groups()
+            rows.append((int(cycle), outcome, tier, int(streak)))
+    return rows
+
+
+def test_cli_graduate_n_clean_cycles_then_demotes(tmp_path, capsys):
+    rc = main(["--graduate", "10", "--inject-break", "none", "--out", str(tmp_path)])
     out = capsys.readouterr().out
     assert rc == 0
     assert "Tier graduation across runs" in out
-    assert "tier=CONFIG" in out
-    assert "tier=OPERATOR" in out          # sustained agreement promotes to operator
-    assert "DISAGREEMENT" in out
-    assert "final trust tier" in out
+    assert _graduation_cycles(out) == [
+        (1, "agreement", "ADVISORY", 1),
+        (2, "agreement", "ADVISORY", 2),
+        (3, "agreement", "ADVISORY", 3),
+        (4, "agreement", "ADVISORY", 4),
+        (5, "agreement", "CONFIG", 0),
+        (6, "agreement", "CONFIG", 1),
+        (7, "agreement", "CONFIG", 2),
+        (8, "agreement", "CONFIG", 3),
+        (9, "agreement", "CONFIG", 4),
+        (10, "agreement", "OPERATOR", 0),
+        (11, "DISAGREEMENT", "CONFIG", 0),
+    ]
+    assert "final trust tier for ('pcr_cell', 'transfer'): CONFIG" in out
 
 
 def test_cli_graduate_off_by_default(tmp_path, capsys):
