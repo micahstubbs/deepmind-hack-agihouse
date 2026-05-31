@@ -117,6 +117,17 @@ scripts/smoke-demo.sh https://labspine.ai
 scripts/smoke-demo.sh https://www.labspine.ai
 ```
 
+## Monitoring
+
+Cloud Monitoring uptime check:
+
+- Display name: `labspine-ai-health`
+- Resource: `uptime-url`
+- Host: `labspine.ai`
+- Path: `/api/health`
+- Regions: `usa-oregon`, `usa-iowa`, `usa-virginia`
+- Check ID: `projects/micah-homepage/uptimeCheckConfigs/labspine-ai-health-qFLSvuD1iOg`
+
 ## Local Container Rehearsal
 
 Use the local compose file because this development machine may already have
