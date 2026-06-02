@@ -70,3 +70,7 @@ cd labspine && npm install && npm run dev   # http://localhost:3000
 - Design doc — [`docs/plans/2026-05-30-lab-automation-cell-agent-design.md`](docs/plans/2026-05-30-lab-automation-cell-agent-design.md)
 - cellforge module map — [`cellforge/README.md`](cellforge/README.md)
 - ELISA worked example — [`fixtures/assay_elisa_m102.json`](fixtures/assay_elisa_m102.json)
+
+## License
+
+GPL v3
