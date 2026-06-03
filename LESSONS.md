@@ -79,3 +79,29 @@
 **Solution**: Added `thermofisher_incubator()` (Cytomat 2C450-Shaker) as the default incubator, switched the coat to the 37 °C warm path, and added two regression tests: the default incubator must be ThermoFisher, and **no `incubate` step may pair a cold temperature (≤15 °C) with a short hold (<600 min)** — a property test over the coherence invariant, not the one symptom.
 
 **Prevention**: When modeling a spec with instrument-dependent forks, make the instrument choice explicit and singular before filling dependent parameters, and write a coherence-invariant test (the valid *combinations*, not just per-field ranges) so an incoherent pairing fails CI even if each field is individually in-range.
+
+## 2026-06-03T00:00 - Deleting an HTML element orphans references that point at its id
+
+**Problem**: When removing the "Ready for a static launch." `<h2 id="deploy-title">` from `site/index.html`, the enclosing `<section ... aria-labelledby="deploy-title">` was left pointing at an id that no longer existed — a silent accessibility regression that no test or build step would catch.
+
+**Root Cause**: `aria-labelledby` (like `aria-describedby`, `<label for>`, and `href="#id"`) is a cross-element reference by id. Removing the referenced element does not remove or error the reference; the relationship just goes dangling and assistive tech falls back to nothing.
+
+**Lesson**: Before deleting an element, grep the file for its `id` value. Any `aria-labelledby`/`aria-describedby`/`for`/`href="#…"` that names that id must be repaired in the same edit, not left orphaned.
+
+**Code Issue**:
+```html
+<!-- Before: section labelled by the heading -->
+<section aria-labelledby="deploy-title">
+  <h2 id="deploy-title">Ready for a static launch.</h2>
+</section>
+
+<!-- After deleting the heading WITHOUT fixing the ref (broken) -->
+<section aria-labelledby="deploy-title"> <!-- points at nothing -->
+
+<!-- Correct: collapse to a self-contained label -->
+<section aria-label="labspine.ai">
+```
+
+**Solution**: Switched the section to `aria-label="labspine.ai"` so it carries its own accessible name instead of referencing a deleted node.
+
+**Prevention**: When removing markup, search the surrounding file for the element's `id` first (`grep id-value file`) and resolve every inbound reference in the same change.
